@@ -1,0 +1,52 @@
+.main-container{
+    height:100vh;
+    background:linear-gradient(rgba(0,0,0,0.7),
+              rgba(0,0,0,0.7)),
+              url('https://images.unsplash.com/photo-1524985069026-dd778a71c7b4');
+    background-size:cover;
+    background-position:center;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    text-align:center;
+}
+
+.content-center h1{
+    font-size:48px;
+    margin-bottom:10px;
+}
+
+.content-center p{
+    font-size:20px;
+    margin-bottom:30px;
+}
+
+.btn-group{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+}
+
+.main-btn{
+    padding:15px 30px;
+    background:#4e73df;
+    color:white;
+    text-decoration:none;
+    border-radius:8px;
+    font-size:18px;
+    transition:0.3s;
+}
+
+.main-btn:hover{
+    background:#2e59d9;
+    transform:scale(1.05);
+}
+
+.admin-btn{
+    background:#e74a3b;
+}
+
+.admin-btn:hover{
+    background:#c0392b;
+}

@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <title>Admin Dashboard | Cinema Booking System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --red: #E63946;
+            --gold: #FFB703;
+            --bg-dark: #0a0a0f;
+            --bg-card: #111118;
+            --bg-card2: #16161f;
+            --sidebar-bg: #0d0d14;
+            --border: rgba(255,255,255,0.07);
+            --text-primary: #f0f0f5;
+            --text-muted: #7a7a9a;
+            --text-dim: #4a4a65;
+            --green: #2ec4b6;
+            --purple: #7b2fff;
+            --font-display: 'Bebas Neue', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-body); background: var(--bg-dark); color: var(--text-primary); display: flex; min-height: 100vh; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--red); border-radius: 3px; }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        
+        .sidebar { width: 260px; background: var(--sidebar-bg); border-right: 1px solid var(--border); position: fixed; height: 100vh; display: flex; flex-direction: column; z-index: 100; overflow-y: auto; }
+        .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid var(--border); }
+        .logo-badge { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { width: 44px; height: 44px; background: var(--red); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; box-shadow: 0 0 20px rgba(230,57,70,0.4); }
+        .logo-text { font-family: var(--font-display); font-size: 26px; letter-spacing: 2px; line-height: 1; }
+        .logo-sub { font-size: 10px; color: var(--text-muted); letter-spacing: 3px; text-transform: uppercase; margin-top: 3px; }
+        .sidebar-section { padding: 20px 16px 8px; }
+        .section-label { font-size: 10px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--text-dim); padding: 0 8px; margin-bottom: 8px; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.2s; margin-bottom: 2px; position: relative; cursor: pointer; background: none; border: none; width: 100%; text-align: left; }
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text-primary); }
+        .nav-item.active { background: rgba(230,57,70,0.15); color: var(--red); }
+        .nav-item.active::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 3px; height: 60%; background: var(--red); border-radius: 0 3px 3px 0; }
+        .nav-item i { width: 18px; text-align: center; font-size: 15px; }
+        .nav-badge { margin-left: auto; background: var(--red); color: white; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px; }
+        .nav-badge.green { background: var(--green); color: #000; }
+        .sidebar-footer { margin-top: auto; padding: 16px; border-top: 1px solid var(--border); }
+        .admin-profile { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; background: var(--bg-card2); }
+        .avatar { width: 36px; height: 36px; background: linear-gradient(135deg, var(--red), var(--purple)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+        .admin-name { font-size: 13px; font-weight: 600; }
+        .admin-role { font-size: 11px; color: var(--text-muted); }
+
+       
+        .main { margin-left: 260px; flex: 1; display: flex; flex-direction: column; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; background: var(--bg-dark); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+        .topbar-left h1 { font-family: var(--font-display); font-size: 28px; letter-spacing: 2px; line-height: 1; }
+        .breadcrumb { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+        .breadcrumb span { color: var(--red); }
+        .topbar-right { display: flex; align-items: center; gap: 12px; }
+        .search-bar { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 13px; width: 220px; cursor: pointer; }
+        .icon-btn { width: 38px; height: 38px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-muted); transition: 0.2s; position: relative; }
+        .icon-btn:hover { color: var(--text-primary); }
+        .notif-dot { position: absolute; top: 7px; right: 8px; width: 7px; height: 7px; background: var(--red); border-radius: 50%; border: 2px solid var(--bg-dark); }
+        .logout-btn { background: rgba(230,57,70,0.15); border: 1px solid rgba(230,57,70,0.3); color: var(--red); padding: 9px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: 0.2s; text-decoration: none; }
+        .logout-btn:hover { background: var(--red); color: white; }
+        .content { padding: 28px 32px; flex: 1; }
+
+        .ticker-wrap { background: var(--red); padding: 9px 0; overflow: hidden; margin-bottom: 28px; border-radius: 10px; }
+        .ticker-inner { display: flex; animation: ticker 30s linear infinite; white-space: nowrap; }
+        .ticker-item { font-size: 12px; font-weight: 600; letter-spacing: 1px; padding: 0 32px; text-transform: uppercase; }
+        .ticker-item i { margin-right: 6px; }
+        @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+       
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; animation: fadeUp 0.5s ease 0.1s both; }
+        .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; position: relative; overflow: hidden; transition: transform 0.3s; }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 16px 16px 0 0; }
+        .stat-card.red::before { background: var(--red); }
+        .stat-card.gold::before { background: var(--gold); }
+        .stat-card.green::before { background: var(--green); }
+        .stat-card.purple::before { background: var(--purple); }
+        .stat-card:hover { transform: translateY(-4px); }
+        .stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .stat-icon.red { background: rgba(230,57,70,0.15); color: var(--red); }
+        .stat-icon.gold { background: rgba(255,183,3,0.15); color: var(--gold); }
+        .stat-icon.green { background: rgba(46,196,182,0.15); color: var(--green); }
+        .stat-icon.purple { background: rgba(123,47,255,0.15); color: var(--purple); }
+        .stat-change { font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 6px; }
+        .stat-change.up { background: rgba(46,196,182,0.1); color: var(--green); }
+        .stat-change.dn { background: rgba(230,57,70,0.1); color: var(--red); }
+        .stat-value { font-family: var(--font-display); font-size: 38px; letter-spacing: 1px; line-height: 1; margin-bottom: 6px; }
+        .stat-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+        .stat-bar { margin-top: 14px; height: 4px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+        .stat-bar-fill { height: 100%; border-radius: 4px; animation: growBar 1.5s ease forwards; }
+        @keyframes growBar { from { width: 0; } }
+
+       
+        .mid-row { display: grid; grid-template-columns: 1fr 380px; gap: 20px; margin-bottom: 28px; animation: fadeUp 0.5s ease 0.2s both; }
+        .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+        .section-title { font-family: var(--font-display); font-size: 20px; letter-spacing: 1.5px; display: flex; align-items: center; gap: 10px; }
+        .section-title i { color: var(--red); font-size: 16px; }
+        .view-all { font-size: 12px; color: var(--red); text-decoration: none; font-weight: 600; letter-spacing: 1px; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+
+  
+        .chart-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+        .chart-tabs { display: flex; gap: 6px; margin-bottom: 20px; }
+        .chart-tab { padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+        .chart-tab.active { background: var(--red); color: white; border-color: var(--red); }
+        .chart-bars { display: flex; align-items: flex-end; gap: 10px; height: 160px; padding-bottom: 8px; }
+        .bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .bar-wrap { width: 100%; display: flex; gap: 3px; align-items: flex-end; }
+        .bar { flex: 1; border-radius: 6px 6px 0 0; cursor: pointer; }
+        .bar:hover { opacity: 0.8; }
+        .bar.revenue { background: linear-gradient(180deg, var(--red), rgba(230,57,70,0.3)); }
+        .bar.bookings { background: linear-gradient(180deg, var(--gold), rgba(255,183,3,0.2)); }
+        .bar-label { font-size: 10px; color: var(--text-muted); font-weight: 500; }
+
+     
+        .quick-stats-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+        .quick-stat-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border); }
+        .quick-stat-item:last-child { border-bottom: none; }
+        .qs-left { display: flex; align-items: center; gap: 12px; }
+        .qs-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .qs-name { font-size: 13px; font-weight: 600; }
+        .qs-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+        .qs-right { text-align: right; }
+        .qs-val { font-size: 15px; font-weight: 700; font-family: var(--font-mono); }
+        .qs-pct { font-size: 11px; color: var(--green); }
+
+     
+        .movies-section { animation: fadeUp 0.5s ease 0.3s both; margin-bottom: 28px; }
+        .movies-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+        .movie-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: transform 0.3s, border-color 0.3s; cursor: pointer; }
+        .movie-card:hover { transform: translateY(-6px); border-color: rgba(230,57,70,0.4); }
+        .movie-poster { height: 160px; position: relative; overflow: hidden; }
+        .poster-bg { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 42px; }
+        .poster-overlay { position: absolute; bottom: 0; left: 0; right: 0; height: 60%; background: linear-gradient(transparent, rgba(10,10,15,0.95)); }
+        .poster-rating { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; color: var(--gold); display: flex; align-items: center; gap: 4px; }
+        .poster-badge { position: absolute; top: 8px; left: 8px; background: var(--red); padding: 3px 8px; border-radius: 6px; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+        .movie-info { padding: 12px; }
+        .movie-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .movie-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-muted); }
+        .movie-genre { background: rgba(255,255,255,0.06); padding: 2px 7px; border-radius: 4px; font-size: 10px; }
+        .movie-seats { margin-top: 8px; }
+        .seats-bar { height: 3px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+        .seats-fill { height: 100%; border-radius: 3px; }
+        .seats-label { font-size: 10px; color: var(--text-muted); }
+
+       
+        .bottom-row { display: grid; grid-template-columns: 1fr 340px; gap: 20px; animation: fadeUp 0.5s ease 0.4s both; }
+        .table-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+        .table-filters { display: flex; gap: 8px; margin-bottom: 16px; }
+        .filter-chip { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; transition: 0.2s; }
+        .filter-chip.active { background: rgba(230,57,70,0.15); border-color: rgba(230,57,70,0.4); color: var(--red); }
+        table { width: 100%; border-collapse: collapse; }
+        thead th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border); }
+        tbody td { padding: 13px 14px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background: rgba(255,255,255,0.025); }
+        .td-user { display: flex; align-items: center; gap: 10px; }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+        .user-name { font-weight: 600; }
+        .user-email { font-size: 11px; color: var(--text-muted); }
+        .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+        .status-badge.confirmed { background: rgba(46,196,182,0.1); color: var(--green); }
+        .status-badge.pending { background: rgba(255,183,3,0.1); color: var(--gold); }
+        .status-badge.cancelled { background: rgba(230,57,70,0.1); color: var(--red); }
+        .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .seats-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+        .seat-tag { background: rgba(255,255,255,0.07); padding: 2px 7px; border-radius: 5px; font-size: 11px; font-family: var(--font-mono); }
+        .amount-val { font-family: var(--font-mono); font-weight: 600; color: var(--gold); }
+        .action-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; transition: 0.2s; margin: 0 2px; }
+        .action-btn:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
+
+       
+        .activity-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+        .activity-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-dot { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; margin-top: 2px; }
+        .activity-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; line-height: 1.4; }
+        .activity-time { font-size: 11px; color: var(--text-muted); }
+        .live-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--green); }
+        .live-dot::before { content: ''; width: 7px; height: 7px; background: var(--green); border-radius: 50%; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(46,196,182,0.4); } 50% { opacity: 0.8; box-shadow: 0 0 0 6px transparent; } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+     
+        .stub-page { padding: 28px 32px; }
+        .stub-hero { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 32px; margin-bottom: 24px; display: flex; align-items: center; gap: 24px; animation: fadeUp 0.4s ease both; }
+        .stub-hero-icon { width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+        .stub-hero h2 { font-family: var(--font-display); font-size: 32px; letter-spacing: 2px; margin-bottom: 6px; }
+        .stub-hero p { color: var(--text-muted); font-size: 14px; }
+        .stub-grid { display: grid; gap: 16px; animation: fadeUp 0.4s ease 0.1s both; }
+        .stub-grid-2 { grid-template-columns: 1fr 1fr; }
+        .stub-grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .stub-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+        .stub-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+        .stub-card h3 i { color: var(--red); }
+        .stub-list-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; }
+        .stub-list-item:last-child { border-bottom: none; }
+        .stub-list-item .left { display: flex; align-items: center; gap: 10px; color: var(--text-muted); }
+        .stub-list-item .left i { width: 16px; color: var(--red); }
+        .stub-tag { padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+        .stub-tag.green { background: rgba(46,196,182,0.1); color: var(--green); }
+        .stub-tag.gold { background: rgba(255,183,3,0.1); color: var(--gold); }
+        .stub-tag.red { background: rgba(230,57,70,0.1); color: var(--red); }
+        .stub-tag.purple { background: rgba(123,47,255,0.1); color: var(--purple); }
+        .big-number { font-family: var(--font-display); font-size: 44px; letter-spacing: 2px; line-height: 1; }
+        .stub-kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; animation: fadeUp 0.4s ease both; }
+        .stub-kpi { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+        .stub-kpi .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+        .stub-kpi .val { font-family: var(--font-display); font-size: 30px; letter-spacing: 1px; }
+        .coupon-card { background: linear-gradient(135deg, rgba(230,57,70,0.12), rgba(123,47,255,0.08)); border: 1px dashed rgba(230,57,70,0.35); border-radius: 14px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .coupon-code { font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: 3px; color: var(--gold); }
+        .coupon-meta { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+        .coupon-pct { font-family: var(--font-display); font-size: 36px; color: var(--red); }
+        .genre-pill { display: inline-flex; align-items: center; gap: 8px; background: var(--bg-card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; margin: 5px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .genre-pill:hover { border-color: var(--red); color: var(--red); }
+        .genre-pill .count { font-size: 10px; background: rgba(255,255,255,0.08); padding: 2px 7px; border-radius: 20px; font-family: var(--font-mono); }
+        .screen-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .screen-num { width: 34px; height: 34px; border-radius: 10px; background: rgba(230,57,70,0.12); color: var(--red); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+        .screen-info { flex: 1; }
+        .screen-name { font-size: 13px; font-weight: 600; }
+        .screen-cap { font-size: 11px; color: var(--text-muted); }
+        .occ-bar { width: 100px; height: 6px; background: rgba(255,255,255,0.06); border-radius: 6px; overflow: hidden; }
+        .occ-fill { height: 100%; border-radius: 6px; }
+        .showtime-slot { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; }
+        .time-badge { font-family: var(--font-mono); background: rgba(255,255,255,0.07); padding: 4px 10px; border-radius: 8px; font-size: 12px; }
+        .customer-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .customer-av { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+        .customer-info { flex: 1; }
+        .customer-name { font-size: 13px; font-weight: 600; }
+        .customer-meta { font-size: 11px; color: var(--text-muted); }
+        .report-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; }
+        .report-row:last-child { border-bottom: none; }
+        .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .setting-row:last-child { border-bottom: none; }
+        .setting-label { font-size: 14px; font-weight: 600; }
+        .setting-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+        .toggle { width: 42px; height: 24px; background: rgba(255,255,255,0.1); border-radius: 12px; position: relative; cursor: pointer; transition: 0.3s; flex-shrink: 0; }
+        .toggle.on { background: var(--green); }
+        .toggle::after { content: ''; position: absolute; width: 18px; height: 18px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: 0.3s; }
+        .toggle.on::after { left: 21px; }
+        .btn-primary { background: var(--red); color: white; border: none; padding: 10px 20px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: 0.2s; font-family: var(--font-body); }
+        .btn-primary:hover { background: #c1121f; }
+        .btn-outline { background: transparent; color: var(--text-muted); border: 1px solid var(--border); padding: 10px 20px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: 0.2s; font-family: var(--font-body); }
+        .btn-outline:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.2); }
+
+        
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; }
+        .modal-overlay.open { display: flex; }
+        .modal { background: var(--bg-card2); border: 1px solid var(--border); border-radius: 20px; padding: 32px; width: 440px; max-width: 90vw; animation: fadeUp 0.3s ease; }
+        .modal h2 { font-family: var(--font-display); font-size: 26px; letter-spacing: 2px; margin-bottom: 8px; }
+        .modal p { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; }
+        .modal-btns { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+        .notif-panel { background: var(--bg-card2); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: 320px; position: absolute; top: 62px; right: 32px; z-index: 200; display: none; animation: fadeUp 0.2s ease; }
+        .notif-panel.open { display: block; }
+        .notif-panel h3 { font-size: 14px; font-weight: 700; margin-bottom: 14px; }
+        .notif-item { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 12px; }
+        .notif-item:last-child { border-bottom: none; }
+        .notif-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+        .notif-text { color: var(--text-muted); line-height: 1.5; }
+        .notif-text strong { color: var(--text-primary); }
+    </style>
+</head>
+<body>
+
+
+<div class="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-badge">
+            <div class="logo-icon"><i class="fas fa-film"></i></div>
+            <div>
+                <div class="logo-text">CINEMAX</div>
+                <div class="logo-sub">Admin Portal</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="section-label">Overview</div>
+        <button class="nav-item active" onclick="showPage('dashboard',this)"><i class="fas fa-chart-pie"></i> Dashboard</button>
+        <button class="nav-item" onclick="showPage('analytics',this)"><i class="fas fa-chart-bar"></i> Analytics</button>
+        <button class="nav-item" onclick="showPage('alerts',this)"><i class="fas fa-bell"></i> Alerts <span class="nav-badge">5</span></button>
+    </div>
+    <div class="sidebar-section">
+        <div class="section-label">Catalogue</div>
+        <button class="nav-item" onclick="window.location='/add-movie'"><i class="fas fa-plus-circle"></i> Add Movie</button>
+        <button class="nav-item" onclick="window.location='/movies'"><i class="fas fa-video"></i> Manage Movies</button>
+        <button class="nav-item" onclick="showPage('genres',this)"><i class="fas fa-theater-masks"></i> Genres</button>
+        <button class="nav-item" onclick="showPage('featured',this)"><i class="fas fa-star"></i> Featured <span class="nav-badge green">New</span></button>
+    </div>
+    <div class="sidebar-section">
+        <div class="section-label">Operations</div>
+        <button class="nav-item" onclick="showPage('bookings',this)"><i class="fas fa-ticket-alt"></i> Bookings <span class="nav-badge">12</span></button>
+        <button class="nav-item" onclick="showPage('customers',this)"><i class="fas fa-users"></i> Customers</button>
+        <button class="nav-item" onclick="showPage('screens',this)"><i class="fas fa-chair"></i> Screens &amp; Seats</button>
+        <button class="nav-item" onclick="showPage('showtimes',this)"><i class="fas fa-calendar-alt"></i> Showtimes</button>
+    </div>
+    <div class="sidebar-section">
+        <div class="section-label">Finance</div>
+        <button class="nav-item" onclick="showPage('revenue',this)"><i class="fas fa-rupee-sign"></i> Revenue</button>
+        <button class="nav-item" onclick="showPage('reports',this)"><i class="fas fa-file-invoice"></i> Reports</button>
+        <button class="nav-item" onclick="showPage('coupons',this)"><i class="fas fa-percent"></i> Offers &amp; Coupons</button>
+    </div>
+    <div class="sidebar-section">
+        <div class="section-label">System</div>
+        <button class="nav-item" onclick="showPage('settings',this)"><i class="fas fa-cog"></i> Settings</button>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="admin-profile">
+            <div class="avatar">AK</div>
+            <div style="flex:1;">
+                <div class="admin-name">MOMTHINA</div>
+                <div class="admin-role">Super Admin</div>
+            </div>
+            <i class="fas fa-ellipsis-v" style="color:var(--text-dim); font-size:13px; cursor:pointer;"></i>
+        </div>
+    </div>
+</div>
+
+
+<div class="main">
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1 id="topbar-title"><i class="fas fa-tachometer-alt" style="color:var(--red); font-size:22px;"></i> &nbsp;Dashboard</h1>
+            <div class="breadcrumb">Home / <span id="topbar-crumb">Admin Dashboard</span> &nbsp;·&nbsp; <span class="live-dot">Live</span></div>
+        </div>
+        <div class="topbar-right">
+            <div class="search-bar"><i class="fas fa-search"></i> Search bookings, movies...</div>
+            <div class="icon-btn" onclick="toggleNotif()"><i class="fas fa-bell"></i><div class="notif-dot"></div></div>
+            <div class="icon-btn" onclick="refreshAnim(this)"><i class="fas fa-sync-alt" id="refresh-icon"></i></div>
+            <a href="/admin/logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    
+    <div class="notif-panel" id="notif-panel">
+        <h3><i class="fas fa-bell" style="color:var(--red); margin-right:6px;"></i> Notifications</h3>
+        <div class="notif-item"><div class="notif-icon" style="background:rgba(46,196,182,0.15); color:var(--green);"><i class="fas fa-ticket-alt"></i></div><div class="notif-text"><strong>New booking</strong> — Kalki 2898-AD · 3 seats by Riya Sharma</div></div>
+        <div class="notif-item"><div class="notif-icon" style="background:rgba(230,57,70,0.15); color:var(--red);"><i class="fas fa-times"></i></div><div class="notif-text"><strong>Cancellation</strong> — Pushpa 3 · ₹650 refund issued</div></div>
+        <div class="notif-item"><div class="notif-icon" style="background:rgba(255,183,3,0.15); color:var(--gold);"><i class="fas fa-film"></i></div><div class="notif-text"><strong>New movie added</strong> — Devara Part 2 by Admin</div></div>
+        <div class="notif-item"><div class="notif-icon" style="background:rgba(123,47,255,0.15); color:var(--purple);"><i class="fas fa-user-plus"></i></div><div class="notif-text"><strong>New user</strong> — Ayush Tiwari registered</div></div>
+        <div class="notif-item"><div class="notif-icon" style="background:rgba(230,57,70,0.15); color:var(--red);"><i class="fas fa-exclamation"></i></div><div class="notif-text"><strong>Low seats</strong> — Stree 3 Screen 2 &lt; 10 seats left</div></div>
+    </div>
+
+    
+    <div id="page-dashboard" class="page active">
+        <div class="content">
+            <div class="ticker-wrap">
+                <div class="ticker-inner">
+                    <span class="ticker-item"><i class="fas fa-fire"></i> Kalki 2898-AD sold 12,400 tickets today</span>
+                    <span class="ticker-item"><i class="fas fa-star"></i> Stree 3 — 98% occupancy in Mumbai</span>
+                    <span class="ticker-item"><i class="fas fa-bolt"></i> New coupon CINE50 live — 50% off</span>
+                    <span class="ticker-item"><i class="fas fa-ticket-alt"></i> Weekend bookings surged +42%</span>
+                    <span class="ticker-item"><i class="fas fa-crown"></i> Pushpa 3 premiere — premium seats sold out</span>
+                    <span class="ticker-item"><i class="fas fa-fire"></i> Kalki 2898-AD sold 12,400 tickets today</span>
+                    <span class="ticker-item"><i class="fas fa-star"></i> Stree 3 — 98% occupancy in Mumbai</span>
+                    <span class="ticker-item"><i class="fas fa-bolt"></i> New coupon CINE50 live — 50% off</span>
+                    <span class="ticker-item"><i class="fas fa-ticket-alt"></i> Weekend bookings surged +42%</span>
+                    <span class="ticker-item"><i class="fas fa-crown"></i> Pushpa 3 premiere — premium seats sold out</span>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card red"><div class="stat-top"><div class="stat-icon red"><i class="fas fa-video"></i></div><span class="stat-change up"><i class="fas fa-arrow-up"></i> 8%</span></div><div class="stat-value" th:text="${totalMovies}">47</div><div class="stat-label">Active Movies</div><div class="stat-bar"><div class="stat-bar-fill" style="width:72%; background:var(--red);"></div></div></div>
+                <div class="stat-card gold"><div class="stat-top"><div class="stat-icon gold"><i class="fas fa-ticket-alt"></i></div><span class="stat-change up"><i class="fas fa-arrow-up"></i> 23%</span></div><div class="stat-value" th:text="${totalBookings}">8,341</div><div class="stat-label">Total Bookings</div><div class="stat-bar"><div class="stat-bar-fill" style="width:83%; background:var(--gold);"></div></div></div>
+                <div class="stat-card green"><div class="stat-top"><div class="stat-icon green"><i class="fas fa-rupee-sign"></i></div><span class="stat-change up"><i class="fas fa-arrow-up"></i> 31%</span></div><div class="stat-value">₹<span th:text="${totalRevenue}">24.6L</span></div><div class="stat-label">Total Revenue</div><div class="stat-bar"><div class="stat-bar-fill" style="width:90%; background:var(--green);"></div></div></div>
+                <div class="stat-card purple"><div class="stat-top"><div class="stat-icon purple"><i class="fas fa-users"></i></div><span class="stat-change dn"><i class="fas fa-arrow-down"></i> 2%</span></div><div class="stat-value">3,218</div><div class="stat-label">Registered Users</div><div class="stat-bar"><div class="stat-bar-fill" style="width:58%; background:var(--purple);"></div></div></div>
+            </div>
+            <div class="mid-row">
+                <div class="chart-card">
+                    <div class="section-header">
+                        <div class="section-title"><i class="fas fa-chart-bar"></i> Revenue &amp; Bookings</div>
+                        <div style="display:flex;gap:8px;align-items:center;font-size:11px;color:var(--text-muted);">
+                            <div style="width:10px;height:10px;background:var(--red);border-radius:2px;"></div>Revenue
+                            <div style="width:10px;height:10px;background:var(--gold);border-radius:2px;margin-left:8px;"></div>Bookings
+                        </div>
+                    </div>
+                    <div class="chart-tabs">
+                        <div class="chart-tab active">Weekly</div>
+                        <div class="chart-tab">Monthly</div>
+                        <div class="chart-tab">Yearly</div>
+                    </div>
+                    <div class="chart-bars">
+                        <div class="bar-group"><div class="bar-wrap"><div class="bar revenue" style="height:90px;"></div><div class="bar bookings" style="height:60px;"></div></div><div class="bar-label">Mon</div></div>
+                        <div class="bar-group"><div class="bar-wrap"><div class="bar revenue" style="height:70px;"></div><div class="bar bookings" style="height:50px;"></div></div><div class="bar-label">Tue</div></div>
+                        <div class="bar-group"><div class="bar-wrap"><div class="bar revenue" style="height:110px;"></div><div class="bar bookings" style="height:85px;"></div></div><div class="bar-label">Wed</div></div>
+                        <div class="bar-group"><div class="bar-wrap"><div class="bar revenue" style="height:85px;"></div><div class="bar bookings" style="height:65px;"></div></div><div class="bar-label">Thu</div></div>
+                        <div class="bar-group"><div class="bar-wrap"><div class="bar revenue" style="height:140px;"></div><div class="bar bookings" style="height:110px;"></div></div><div class="bar-label">Fri</div></div>
+                        <div class="bar-group"><div class="bar-wrap"><div class="bar revenue" style="height:155px;"></div><div class="bar bookings" style="height:130px;"></div></div><div class="bar-label">Sat</div></div>
+                        <div class="bar-group"><div class="bar-wrap"><div class="bar revenue" style="height:130px;"></div><div class="bar bookings" style="height:100px;"></div></div><div class="bar-label">Sun</div></div>
+                    </div>
+                </div>
+                <div class="quick-stats-card">
+                    <div class="section-header"><div class="section-title"><i class="fas fa-bolt"></i> Quick Stats</div></div>
+                    <div class="quick-stat-item"><div class="qs-left"><div class="qs-icon" style="background:rgba(230,57,70,0.12);color:var(--red);"><i class="fas fa-fire"></i></div><div><div class="qs-name">Today's Bookings</div><div class="qs-sub">Mar 8, 2026</div></div></div><div class="qs-right"><div class="qs-val">342</div><div class="qs-pct">↑ +18%</div></div></div>
+                    <div class="quick-stat-item"><div class="qs-left"><div class="qs-icon" style="background:rgba(255,183,3,0.12);color:var(--gold);"><i class="fas fa-chair"></i></div><div><div class="qs-name">Avg Occupancy</div><div class="qs-sub">Across all screens</div></div></div><div class="qs-right"><div class="qs-val">78.4%</div><div class="qs-pct">↑ +5%</div></div></div>
+                    <div class="quick-stat-item"><div class="qs-left"><div class="qs-icon" style="background:rgba(46,196,182,0.12);color:var(--green);"><i class="fas fa-rupee-sign"></i></div><div><div class="qs-name">Today's Revenue</div><div class="qs-sub">Incl. F&amp;B</div></div></div><div class="qs-right"><div class="qs-val">₹1.8L</div><div class="qs-pct">↑ +22%</div></div></div>
+                    <div class="quick-stat-item"><div class="qs-left"><div class="qs-icon" style="background:rgba(123,47,255,0.12);color:var(--purple);"><i class="fas fa-star"></i></div><div><div class="qs-name">Avg Rating</div><div class="qs-sub">User reviews</div></div></div><div class="qs-right"><div class="qs-val">4.3 ★</div><div class="qs-pct" style="color:var(--text-muted);">Stable</div></div></div>
+                    <div class="quick-stat-item"><div class="qs-left"><div class="qs-icon" style="background:rgba(230,57,70,0.1);color:var(--red);"><i class="fas fa-undo"></i></div><div><div class="qs-name">Cancellations</div><div class="qs-sub">Today</div></div></div><div class="qs-right"><div class="qs-val">14</div><div class="qs-pct" style="color:var(--red);">↓ -3%</div></div></div>
+                </div>
+            </div>
+
+            <!-- NOW SHOWING — driven by /movies Thymeleaf list, with static fallback -->
+            <div class="movies-section">
+                <div class="section-header">
+                    <div class="section-title"><i class="fas fa-film"></i> All time trending Movies</div>
+                    <a href="/movies" class="view-all">Manage All <i class="fas fa-chevron-right"></i></a>
+                </div>
+                <div class="movies-row">
+                    <!-- ── THYMELEAF DYNAMIC MOVIES ── -->
+                    <div th:each="movie : ${movies}" class="movie-card">
+                        <div class="movie-poster">
+                            <div class="poster-bg" th:style="'background:' + ${movie.posterColor ?: 'linear-gradient(135deg,#1a0a0a,#3a1010)'}">
+                                <span th:text="${movie.posterEmoji ?: '🎬'}">🎬</span>
+                            </div>
+                            <div class="poster-overlay"></div>
+                            <div class="poster-badge" th:if="${movie.badge}" th:text="${movie.badge}">New</div>
+                            <div class="poster-rating"><i class="fas fa-star"></i> <span th:text="${movie.rating ?: '8.0'}">8.0</span></div>
+                        </div>
+                        <div class="movie-info">
+                            <div class="movie-title" th:text="${movie.name}">Movie Title</div>
+                            <div class="movie-meta">
+                                <span class="movie-genre" th:text="${movie.genre ?: 'Drama'}">Drama</span>
+                                <span th:text="${movie.duration ?: '2h 0m'}">2h 0m</span>
+                            </div>
+                            <div class="movie-seats">
+                                <div class="seats-label" th:text="${movie.occupancy ?: '50'} + '% Sold'">50% Sold</div>
+                                <div class="seats-bar"><div class="seats-fill" th:style="'width:' + ${movie.occupancy ?: 50} + '%; background:var(--red);'"></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── STATIC FALLBACK (shown when ${movies} is empty or for demo) ── -->
+                    <div class="movie-card" th:if="${movies == null or #lists.isEmpty(movies)}">
+                        <div class="movie-poster"><div class="poster-bg" style="background:linear-gradient(135deg,#1a0a0a,#4a0f0f);">🔥</div><div class="poster-overlay"></div><div class="poster-badge">Hot</div><div class="poster-rating"><i class="fas fa-star"></i> 9.1</div></div>
+                        <div class="movie-info"><div class="movie-title">Kalki 2898-AD</div><div class="movie-meta"><span class="movie-genre">Sci-Fi</span><span>3h 2m</span></div><div class="movie-seats"><div class="seats-label">92% Sold</div><div class="seats-bar"><div class="seats-fill" style="width:92%;background:var(--red);"></div></div></div></div>
+                    </div>
+                    <div class="movie-card" th:if="${movies == null or #lists.isEmpty(movies)}">
+                        <div class="movie-poster"><div class="poster-bg" style="background:linear-gradient(135deg,#0a0a2a,#1a1050);">👻</div><div class="poster-overlay"></div><div class="poster-badge">New</div><div class="poster-rating"><i class="fas fa-star"></i> 8.8</div></div>
+                        <div class="movie-info"><div class="movie-title">Stree 3</div><div class="movie-meta"><span class="movie-genre">Horror</span><span>2h 18m</span></div><div class="movie-seats"><div class="seats-label">88% Sold</div><div class="seats-bar"><div class="seats-fill" style="width:88%;background:#7b2fff;"></div></div></div></div>
+                    </div>
+                    <div class="movie-card" th:if="${movies == null or #lists.isEmpty(movies)}">
+                        <div class="movie-poster"><div class="poster-bg" style="background:linear-gradient(135deg,#0d1a0a,#1a4010);">🌿</div><div class="poster-overlay"></div><div class="poster-badge" style="background:var(--gold);color:#000;">Premiere</div><div class="poster-rating"><i class="fas fa-star"></i> 8.5</div></div>
+                        <div class="movie-info"><div class="movie-title">Pushpa 3</div><div class="movie-meta"><span class="movie-genre">Action</span><span>3h 20m</span></div><div class="movie-seats"><div class="seats-label">75% Sold</div><div class="seats-bar"><div class="seats-fill" style="width:75%;background:var(--gold);"></div></div></div></div>
+                    </div>
+                    <div class="movie-card" th:if="${movies == null or #lists.isEmpty(movies)}">
+                        <div class="movie-poster"><div class="poster-bg" style="background:linear-gradient(135deg,#0a1a1a,#103040);">🤖</div><div class="poster-overlay"></div><div class="poster-rating"><i class="fas fa-star"></i> 8.2</div></div>
+                        <div class="movie-info"><div class="movie-title">Robot 3.0</div><div class="movie-meta"><span class="movie-genre">Sci-Fi</span><span>2h 45m</span></div><div class="movie-seats"><div class="seats-label">61% Sold</div><div class="seats-bar"><div class="seats-fill" style="width:61%;background:var(--green);"></div></div></div></div>
+                    </div>
+                    <div class="movie-card" th:if="${movies == null or #lists.isEmpty(movies)}">
+                        <div class="movie-poster"><div class="poster-bg" style="background:linear-gradient(135deg,#1a0a1a,#3a1040);">💎</div><div class="poster-overlay"></div><div class="poster-badge" style="background:var(--green);color:#000;">4K</div><div class="poster-rating"><i class="fas fa-star"></i> 7.9</div></div>
+                        <div class="movie-info"><div class="movie-title">KGF Chapter 3</div><div class="movie-meta"><span class="movie-genre">Drama</span><span>3h 10m</span></div><div class="movie-seats"><div class="seats-label">44% Sold</div><div class="seats-bar"><div class="seats-fill" style="width:44%;background:var(--purple);"></div></div></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bottom-row">
+                <div class="table-card">
+                    <div class="section-header"><div class="section-title"><i class="fas fa-list"></i> Recent Bookings</div><span class="view-all" onclick="showPage('bookings',null)">View All <i class="fas fa-chevron-right"></i></span></div>
+                    <div class="table-filters">
+                        <div class="filter-chip active">All</div><div class="filter-chip">Confirmed</div><div class="filter-chip">Pending</div><div class="filter-chip">Cancelled</div>
+                    </div>
+                    <table>
+                        <thead><tr><th>Customer</th><th>Movie</th><th>Seats</th><th>Status</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead>
+                        <tbody>
+                            <tr th:each="booking : ${bookings}">
+                                <td><div class="td-user"><div class="user-avatar" style="background:linear-gradient(135deg,var(--red),var(--purple));" th:text="${booking.customerName.substring(0,1)}">R</div><div><div class="user-name" th:text="${booking.customerName}">Customer</div><div class="user-email">user@email.com</div></div></div></td>
+                                <td th:text="${booking.movie.name}">Movie</td>
+                                <td><div class="seats-tags"><span class="seat-tag" th:text="${booking.seats}">A1</span></div></td>
+                                <td><span class="status-badge confirmed"><span class="status-dot"></span>Confirmed</span></td>
+                                <td><span class="amount-val">₹600</span></td>
+                                <td th:text="${booking.date}" style="color:var(--text-muted);font-size:12px;">08 Mar</td>
+                                <td><button class="action-btn"><i class="fas fa-eye"></i></button><button class="action-btn"><i class="fas fa-edit"></i></button></td>
+                            </tr>
+                            <tr><td><div class="td-user"><div class="user-avatar" style="background:linear-gradient(135deg,#e63946,#7b2fff);">R</div><div><div class="user-name">Riya Sharma</div><div class="user-email">riya.s@gmail.com</div></div></div></td><td>Kalki 2898-AD</td><td><div class="seats-tags"><span class="seat-tag">A4</span><span class="seat-tag">A5</span></div></td><td><span class="status-badge confirmed"><span class="status-dot"></span>Confirmed</span></td><td><span class="amount-val">₹1,200</span></td><td style="color:var(--text-muted);font-size:12px;">08 Mar 2026</td><td><button class="action-btn"><i class="fas fa-eye"></i></button><button class="action-btn"><i class="fas fa-edit"></i></button></td></tr>
+                            <tr><td><div class="td-user"><div class="user-avatar" style="background:linear-gradient(135deg,#2ec4b6,#0a6e68);">K</div><div><div class="user-name">Karan Mehta</div><div class="user-email">karan.m@outlook.com</div></div></div></td><td>Stree 3</td><td><div class="seats-tags"><span class="seat-tag">F7</span><span class="seat-tag">F8</span><span class="seat-tag">F9</span></div></td><td><span class="status-badge pending"><span class="status-dot"></span>Pending</span></td><td><span class="amount-val">₹1,950</span></td><td style="color:var(--text-muted);font-size:12px;">08 Mar 2026</td><td><button class="action-btn"><i class="fas fa-eye"></i></button><button class="action-btn"><i class="fas fa-edit"></i></button></td></tr>
+                            <tr><td><div class="td-user"><div class="user-avatar" style="background:linear-gradient(135deg,#ffb703,#c87700);">P</div><div><div class="user-name">Priya Nair</div><div class="user-email">priya.n@gmail.com</div></div></div></td><td>Pushpa 3</td><td><div class="seats-tags"><span class="seat-tag">C2</span></div></td><td><span class="status-badge cancelled"><span class="status-dot"></span>Cancelled</span></td><td><span class="amount-val" style="color:var(--text-muted);text-decoration:line-through;">₹650</span></td><td style="color:var(--text-muted);font-size:12px;">07 Mar 2026</td><td><button class="action-btn"><i class="fas fa-eye"></i></button><button class="action-btn"><i class="fas fa-undo"></i></button></td></tr>
+                            <tr><td><div class="td-user"><div class="user-avatar" style="background:linear-gradient(135deg,#7b2fff,#3d007a);">A</div><div><div class="user-name">Amit Verma</div><div class="user-email">amit.v@yahoo.com</div></div></div></td><td>Robot 3.0</td><td><div class="seats-tags"><span class="seat-tag">D4</span><span class="seat-tag">D5</span><span class="seat-tag">D6</span><span class="seat-tag">D7</span></div></td><td><span class="status-badge confirmed"><span class="status-dot"></span>Confirmed</span></td><td><span class="amount-val">₹3,200</span></td><td style="color:var(--text-muted);font-size:12px;">07 Mar 2026</td><td><button class="action-btn"><i class="fas fa-eye"></i></button><button class="action-btn"><i class="fas fa-edit"></i></button></td></tr>
+                            <tr><td><div class="td-user"><div class="user-avatar" style="background:linear-gradient(135deg,#e63946,#c1121f);">S</div><div><div class="user-name">Sneha Joshi</div><div class="user-email">sneha.j@gmail.com</div></div></div></td><td>KGF Chapter 3</td><td><div class="seats-tags"><span class="seat-tag">H1</span><span class="seat-tag">H2</span></div></td><td><span class="status-badge confirmed"><span class="status-dot"></span>Confirmed</span></td><td><span class="amount-val">₹1,400</span></td><td style="color:var(--text-muted);font-size:12px;">07 Mar 2026</td><td><button class="action-btn"><i class="fas fa-eye"></i></button><button class="action-btn"><i class="fas fa-edit"></i></button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="activity-card">
+                    <div class="section-header"><div class="section-title"><i class="fas fa-stream"></i> Activity Feed</div><span class="live-dot" style="font-size:11px;">Live</span></div>
+                    <div class="activity-item"><div class="activity-dot" style="background:rgba(46,196,182,0.15);color:var(--green);"><i class="fas fa-ticket-alt"></i></div><div><div class="activity-title">New booking — <strong>Kalki 2898-AD</strong> · 3 seats</div><div class="activity-time">2 min ago · Riya Sharma</div></div></div>
+                    <div class="activity-item"><div class="activity-dot" style="background:rgba(230,57,70,0.15);color:var(--red);"><i class="fas fa-times-circle"></i></div><div><div class="activity-title">Cancelled — <strong>Pushpa 3</strong> · ₹650 refunded</div><div class="activity-time">11 min ago · Priya Nair</div></div></div>
+                    <div class="activity-item"><div class="activity-dot" style="background:rgba(255,183,3,0.15);color:var(--gold);"><i class="fas fa-plus-circle"></i></div><div><div class="activity-title">Movie added — <strong>Devara Part 2</strong></div><div class="activity-time">34 min ago · Admin</div></div></div>
+                    <div class="activity-item"><div class="activity-dot" style="background:rgba(123,47,255,0.15);color:var(--purple);"><i class="fas fa-user-plus"></i></div><div><div class="activity-title">New user — <strong>Ayush Tiwari</strong></div><div class="activity-time">1 hr ago</div></div></div>
+                    <div class="activity-item"><div class="activity-dot" style="background:rgba(46,196,182,0.15);color:var(--green);"><i class="fas fa-ticket-alt"></i></div><div><div class="activity-title">Group booking — <strong>Stree 3</strong> · 8 seats ₹6,400</div><div class="activity-time">2 hr ago · Corporate</div></div></div>
+                    <div class="activity-item"><div class="activity-dot" style="background:rgba(255,183,3,0.15);color:var(--gold);"><i class="fas fa-tag"></i></div><div><div class="activity-title">Coupon <strong>CINE50</strong> activated — 500 uses</div><div class="activity-time">3 hr ago · Admin</div></div></div>
+                    <div class="activity-item"><div class="activity-dot" style="background:rgba(230,57,70,0.15);color:var(--red);"><i class="fas fa-star"></i></div><div><div class="activity-title">Review — <strong>KGF Chapter 3</strong> ★★★★★</div><div class="activity-time">4 hr ago · Sneha Joshi</div></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+ 
+    <div id="page-analytics" class="page">
+        <div class="stub-page">
+            <div class="stub-hero"><div class="stub-hero-icon" style="background:rgba(46,196,182,0.12);color:var(--green);"><i class="fas fa-chart-bar"></i></div><div><h2>Analytics</h2><p>Deep insights into bookings, revenue trends and audience behaviour across all cinemas.</p></div></div>
+            <div class="stub-kpi-row">
+                <div class="stub-kpi"><div class="label">Monthly Revenue</div><div class="val" style="color:var(--green);">₹ 82.4L</div></div>
+                <div class="stub-kpi"><div class="label">Tickets Sold (MTD)</div><div class="val" style="color:var(--gold);">31,870</div></div>
+                <div class="stub-kpi"><div class="label">Conversion Rate</div><div class="val" style="color:var(--red);">68.2%</div></div>
+            </div>
+            <div class="stub-grid stub-grid-2">
+                <div class="stub-card"><h3><i class="fas fa-fire"></i> Top Performing Movies</h3>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> Kalki 2898-AD</div><span class="stub-tag green">12,400 tkts</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> Stree 3</div><span class="stub-tag gold">9,814 tkts</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> Pushpa 3</div><span class="stub-tag purple">7,230 tkts</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> Robot 3.0</div><span class="stub-tag red">5,640 tkts</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> KGF Chapter 3</div><span class="stub-tag gold">3,980 tkts</span></div>
+                </div>
+                <div class="stub-card"><h3><i class="fas fa-map-marker-alt"></i> Top Cities by Revenue</h3>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-city"></i> Mumbai</div><span class="stub-tag green">₹ 24.1L</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-city"></i> Delhi NCR</div><span class="stub-tag gold">₹ 18.7L</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-city"></i> Bengaluru</div><span class="stub-tag purple">₹ 14.3L</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-city"></i> Hyderabad</div><span class="stub-tag red">₹ 12.9L</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-city"></i> Chennai</div><span class="stub-tag gold">₹ 10.1L</span></div>
+                </div>
+                <div class="stub-card"><h3><i class="fas fa-clock"></i> Peak Booking Hours</h3>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-moon"></i> 8 PM – 10 PM</div><span class="stub-tag green">38% bookings</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-sun"></i> 12 PM – 2 PM</div><span class="stub-tag gold">22% bookings</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-cloud-sun"></i> 4 PM – 6 PM</div><span class="stub-tag purple">19% bookings</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-coffee"></i> 9 AM – 11 AM</div><span class="stub-tag red">11% bookings</span></div>
+                </div>
+                <div class="stub-card"><h3><i class="fas fa-mobile-alt"></i> Booking Channels</h3>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-globe"></i> Website</div><span class="stub-tag green">46%</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-mobile-alt"></i> Android App</div><span class="stub-tag gold">31%</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fab fa-apple"></i> iOS App</div><span class="stub-tag purple">16%</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-store"></i> Box Office</div><span class="stub-tag red">7%</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="page-alerts" class="page">
+        <div class="stub-page">
+            <div class="stub-hero"><div class="stub-hero-icon" style="background:rgba(255,183,3,0.12);color:var(--gold);"><i class="fas fa-bell"></i></div><div><h2>Alerts &amp; Notifications</h2><p>Real-time system alerts, booking anomalies, and operational warnings.</p></div></div>
+            <div class="stub-grid">
+                <div class="stub-card">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Active Alerts</h3>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-chair"></i> Stree 3 · Screen 2 — only 8 seats remaining (6 PM show)</div><span class="stub-tag red">Critical</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-server"></i> Payment gateway latency spiked — avg 3.2s response</div><span class="stub-tag gold">Warning</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-undo"></i> Refund queue has 7 pending items older than 24h</div><span class="stub-tag gold">Warning</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-ticket-alt"></i> Kalki 2898-AD Sunday 9 PM — house full in 2 screens</div><span class="stub-tag green">Info</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-percent"></i> Coupon CINE50 — only 42 uses remaining</div><span class="stub-tag purple">Info</span></div>
+                </div>
+                <div class="stub-card" style="margin-top:16px;">
+                    <h3><i class="fas fa-history"></i> Recent System Events</h3>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-check-circle"></i> Nightly DB backup completed successfully</div><span class="stub-tag green">Success</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-sync"></i> Movie catalogue synced with OTT partner feed</div><span class="stub-tag green">Success</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-times-circle"></i> SMS gateway timeout — 12 notifications failed</div><span class="stub-tag red">Error</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-shield-alt"></i> Suspicious login attempt blocked from 182.x.x.x</div><span class="stub-tag red">Security</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="page-genres" class="page">
+        <div class="stub-page">
+            <div class="stub-hero"><div class="stub-hero-icon" style="background:rgba(123,47,255,0.12);color:var(--purple);"><i class="fas fa-theater-masks"></i></div><div><h2>Genre Management</h2><p>Categorise movies into genres and manage genre-based promotions and display rules.</p></div><div style="margin-left:auto;"><button class="btn-primary"><i class="fas fa-plus"></i> Add Genre</button></div></div>
+            <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:24px;">
+                <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;"><i class="fas fa-tags" style="color:var(--red);margin-right:8px;"></i> All Genres</h3>
+                <div>
+                    <span class="genre-pill">🎬 Action <span class="count">14</span></span>
+                    <span class="genre-pill">👻 Horror <span class="count">7</span></span>
+                    <span class="genre-pill">🚀 Sci-Fi <span class="count">9</span></span>
+                    <span class="genre-pill">💘 Romance <span class="count">11</span></span>
+                    <span class="genre-pill">😂 Comedy <span class="count">8</span></span>
+                    <span class="genre-pill">🎭 Drama <span class="count">13</span></span>
+                    <span class="genre-pill">🔍 Thriller <span class="count">6</span></span>
+                    <span class="genre-pill">🏆 Sports <span class="count">4</span></span>
+                    <span class="genre-pill">🎵 Musical <span class="count">3</span></span>
+                    <span class="genre-pill">🌿 Adventure <span class="count">5</span></span>
+                    <span class="genre-pill">🧸 Animation <span class="count">4</span></span>
+                    <span class="genre-pill">📖 Biography <span class="count">3</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+    <div id="page-featured" class="page">
+        <div class="stub-page">
+            <div class="stub-hero"><div class="stub-hero-icon" style="background:rgba(255,183,3,0.12);color:var(--gold);"><i class="fas fa-star"></i></div><div><h2>Featured Movies</h2><p>Control which movies appear as featured banners, spotlight picks, and homepage heroes.</p></div><div style="margin-left:auto;"><button class="btn-primary"><i class="fas fa-plus"></i> Add Feature Slot</button></div></div>
+            <div class="stub-grid stub-grid-2">
+                <div class="stub-card"><h3><i class="fas fa-trophy"></i> Homepage Hero Banner</h3>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> Kalki 2898-AD</div><span class="stub-tag green">Active</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-calendar"></i> Scheduled: Stree 3 from 12 Mar</div><span class="stub-tag gold">Scheduled</span></div>
+                </div>
+                <div class="stub-card"><h3><i class="fas fa-fire"></i> Trending Spotlight (x3)</h3>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> Pushpa 3</div><span class="stub-tag green">Slot 1</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> Robot 3.0</div><span class="stub-tag green">Slot 2</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> KGF Chapter 3</div><span class="stub-tag green">Slot 3</span></div>
+                </div>
+                <div class="stub-card"><h3><i class="fas fa-clock"></i> Coming Soon Banner</h3>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> Devara Part 2</div><span class="stub-tag purple">14 Mar 2026</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> Singham Returns 2</div><span class="stub-tag purple">21 Mar 2026</span></div>
+                </div>
+                <div class="stub-card"><h3><i class="fas fa-crown"></i> Premium Experiences</h3>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> Kalki 2898-AD (IMAX)</div><span class="stub-tag gold">IMAX</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> KGF Chapter 3 (4DX)</div><span class="stub-tag red">4DX</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+    <div id="page-bookings" class="page">
+        <div class="stub-page">
+            <div class="stub-hero"><div class="stub-hero-icon" style="background:rgba(230,57,70,0.12);color:var(--red);"><i class="fas fa-ticket-alt"></i></div><div><h2>All Bookings</h2><p>Complete booking history with search, filter, refund management and export tools.</p></div><div style="margin-left:auto;display:flex;gap:10px;"><button class="btn-outline"><i class="fas fa-download"></i> Export CSV</button><button class="btn-primary"><i class="fas fa-filter"></i> Filters</button></div></div>
+            <div class="stub-kpi-row">
+                <div class="stub-kpi"><div class="label">Total Bookings</div><div class="val" style="color:var(--gold);">8,341</div></div>
+                <div class="stub-kpi"><div class="label">Confirmed</div><div class="val" style="color:var(--green);">7,812</div></div>
+                <div class="stub-kpi"><div class="label">Cancelled</div><div class="val" style="color:var(--red);">529</div></div>
+            </div>
+            <div class="stub-card">
+                <h3><i class="fas fa-list"></i> Booking Log</h3>
+                <table><thead><tr><th>ID</th><th>Customer</th><th>Movie</th><th>Seats</th><th>Status</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead><tbody>
+                    <tr><td style="font-family:var(--font-mono);color:var(--text-muted);font-size:11px;">#BK-00412</td><td><div class="td-user"><div class="user-avatar" style="background:linear-gradient(135deg,#e63946,#7b2fff);">R</div><div><div class="user-name">Riya Sharma</div></div></div></td><td>Kalki 2898-AD</td><td><div class="seats-tags"><span class="seat-tag">A4</span><span class="seat-tag">A5</span></div></td><td><span class="status-badge confirmed"><span class="status-dot"></span>Confirmed</span></td><td><span class="amount-val">₹1,200</span></td><td style="color:var(--text-muted);font-size:12px;">08 Mar</td><td><button class="action-btn"><i class="fas fa-eye"></i></button><button class="action-btn"><i class="fas fa-undo"></i></button></td></tr>
+                    <tr><td style="font-family:var(--font-mono);color:var(--text-muted);font-size:11px;">#BK-00411</td><td><div class="td-user"><div class="user-avatar" style="background:linear-gradient(135deg,#2ec4b6,#0a6e68);">K</div><div><div class="user-name">Karan Mehta</div></div></div></td><td>Stree 3</td><td><div class="seats-tags"><span class="seat-tag">F7</span><span class="seat-tag">F8</span><span class="seat-tag">F9</span></div></td><td><span class="status-badge pending"><span class="status-dot"></span>Pending</span></td><td><span class="amount-val">₹1,950</span></td><td style="color:var(--text-muted);font-size:12px;">08 Mar</td><td><button class="action-btn"><i class="fas fa-eye"></i></button><button class="action-btn"><i class="fas fa-check"></i></button></td></tr>
+                    <tr><td style="font-family:var(--font-mono);color:var(--text-muted);font-size:11px;">#BK-00410</td><td><div class="td-user"><div class="user-avatar" style="background:linear-gradient(135deg,#ffb703,#c87700);">P</div><div><div class="user-name">Priya Nair</div></div></div></td><td>Pushpa 3</td><td><div class="seats-tags"><span class="seat-tag">C2</span></div></td><td><span class="status-badge cancelled"><span class="status-dot"></span>Cancelled</span></td><td><span class="amount-val" style="color:var(--text-muted);text-decoration:line-through;">₹650</span></td><td style="color:var(--text-muted);font-size:12px;">07 Mar</td><td><button class="action-btn"><i class="fas fa-eye"></i></button></td></tr>
+                    <tr><td style="font-family:var(--font-mono);color:var(--text-muted);font-size:11px;">#BK-00409</td><td><div class="td-user"><div class="user-avatar" style="background:linear-gradient(135deg,#7b2fff,#3d007a);">A</div><div><div class="user-name">Amit Verma</div></div></div></td><td>Robot 3.0</td><td><div class="seats-tags"><span class="seat-tag">D4</span><span class="seat-tag">D5</span><span class="seat-tag">D6</span><span class="seat-tag">D7</span></div></td><td><span class="status-badge confirmed"><span class="status-dot"></span>Confirmed</span></td><td><span class="amount-val">₹3,200</span></td><td style="color:var(--text-muted);font-size:12px;">07 Mar</td><td><button class="action-btn"><i class="fas fa-eye"></i></button><button class="action-btn"><i class="fas fa-undo"></i></button></td></tr>
+                </tbody></table>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="page-customers" class="page">
+        <div class="stub-page">
+            <div class="stub-hero"><div class="stub-hero-icon" style="background:rgba(123,47,255,0.12);color:var(--purple);"><i class="fas fa-users"></i></div><div><h2>Customers</h2><p>User profiles, booking history, loyalty points and account management.</p></div><div style="margin-left:auto;"><button class="btn-outline"><i class="fas fa-download"></i> Export</button></div></div>
+            <div class="stub-grid stub-grid-2">
+                <div class="stub-card"><h3><i class="fas fa-crown"></i> Top Customers (by spend)</h3>
+                    <div class="customer-row"><div class="customer-av" style="background:linear-gradient(135deg,#e63946,#7b2fff);">A</div><div class="customer-info"><div class="customer-name">Amit Verma</div><div class="customer-meta">42 bookings · ₹38,400 total</div></div><span class="stub-tag green">VIP</span></div>
+                    <div class="customer-row"><div class="customer-av" style="background:linear-gradient(135deg,#ffb703,#c87700);">R</div><div class="customer-info"><div class="customer-name">Riya Sharma</div><div class="customer-meta">31 bookings · ₹27,600 total</div></div><span class="stub-tag gold">Gold</span></div>
+                    <div class="customer-row"><div class="customer-av" style="background:linear-gradient(135deg,#2ec4b6,#0a6e68);">S</div><div class="customer-info"><div class="customer-name">Sneha Joshi</div><div class="customer-meta">28 bookings · ₹24,200 total</div></div><span class="stub-tag gold">Gold</span></div>
+                    <div class="customer-row"><div class="customer-av" style="background:linear-gradient(135deg,#7b2fff,#3d007a);">K</div><div class="customer-info"><div class="customer-name">Karan Mehta</div><div class="customer-meta">19 bookings · ₹16,800 total</div></div><span class="stub-tag purple">Silver</span></div>
+                    <div class="customer-row"><div class="customer-av" style="background:linear-gradient(135deg,#e63946,#c1121f);">P</div><div class="customer-info"><div class="customer-name">Priya Nair</div><div class="customer-meta">14 bookings · ₹11,200 total</div></div><span class="stub-tag purple">Silver</span></div>
+                </div>
+                <div class="stub-card"><h3><i class="fas fa-chart-pie"></i> Customer Segments</h3>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-crown"></i> VIP (₹25K+)</div><span class="stub-tag gold">218 users</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-star"></i> Gold (₹10K–25K)</div><span class="stub-tag green">641 users</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-circle"></i> Silver (₹2K–10K)</div><span class="stub-tag purple">1,240 users</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-user"></i> New (&lt;3 bookings)</div><span class="stub-tag red">1,119 users</span></div>
+                    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;"><span style="font-size:13px;color:var(--text-muted);">Total Registered</span><span style="font-family:var(--font-display);font-size:28px;">3,218</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="page-screens" class="page">
+        <div class="stub-page">
+            <div class="stub-hero"><div class="stub-hero-icon" style="background:rgba(46,196,182,0.12);color:var(--green);"><i class="fas fa-chair"></i></div><div><h2>Screens &amp; Seats</h2><p>Manage auditorium configurations, seating layouts and screen formats.</p></div><div style="margin-left:auto;"><button class="btn-primary"><i class="fas fa-plus"></i> Add Screen</button></div></div>
+            <div class="stub-card">
+                <h3><i class="fas fa-tv"></i> Auditorium Overview</h3>
+                <div class="screen-row"><div class="screen-num">1</div><div class="screen-info"><div class="screen-name">Screen 1 — IMAX</div><div class="screen-cap">350 seats · Dolby Atmos</div></div><div style="margin-left:auto;display:flex;align-items:center;gap:10px;"><div class="occ-bar"><div class="occ-fill" style="width:92%;background:var(--red);"></div></div><span style="font-size:12px;font-family:var(--font-mono);">92%</span><span class="stub-tag green">Running</span></div></div>
+                <div class="screen-row"><div class="screen-num">2</div><div class="screen-info"><div class="screen-name">Screen 2 — Standard</div><div class="screen-cap">220 seats · DTS Sound</div></div><div style="margin-left:auto;display:flex;align-items:center;gap:10px;"><div class="occ-bar"><div class="occ-fill" style="width:78%;background:var(--gold);"></div></div><span style="font-size:12px;font-family:var(--font-mono);">78%</span><span class="stub-tag green">Running</span></div></div>
+                <div class="screen-row"><div class="screen-num">3</div><div class="screen-info"><div class="screen-name">Screen 3 — 4DX</div><div class="screen-cap">150 seats · Motion Seats</div></div><div style="margin-left:auto;display:flex;align-items:center;gap:10px;"><div class="occ-bar"><div class="occ-fill" style="width:55%;background:var(--green);"></div></div><span style="font-size:12px;font-family:var(--font-mono);">55%</span><span class="stub-tag green">Running</span></div></div>
+                <div class="screen-row"><div class="screen-num">4</div><div class="screen-info"><div class="screen-name">Screen 4 — Standard</div><div class="screen-cap">180 seats · Stereo</div></div><div style="margin-left:auto;display:flex;align-items:center;gap:10px;"><div class="occ-bar"><div class="occ-fill" style="width:30%;background:var(--purple);"></div></div><span style="font-size:12px;font-family:var(--font-mono);">30%</span><span class="stub-tag gold">Partial</span></div></div>
+                <div class="screen-row"><div class="screen-num">5</div><div class="screen-info"><div class="screen-name">Screen 5 — Mini</div><div class="screen-cap">80 seats · Private events</div></div><div style="margin-left:auto;display:flex;align-items:center;gap:10px;"><div class="occ-bar"><div class="occ-fill" style="width:0%;background:var(--red);"></div></div><span style="font-size:12px;font-family:var(--font-mono);">0%</span><span class="stub-tag red">Maintenance</span></div></div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="page-showtimes" class="page">
+        <div class="stub-page">
+            <div class="stub-hero"><div class="stub-hero-icon" style="background:rgba(255,183,3,0.12);color:var(--gold);"><i class="fas fa-calendar-alt"></i></div><div><h2>Showtimes</h2><p>Schedule and manage daily show slots across all screens and movies.</p></div><div style="margin-left:auto;"><button class="btn-primary"><i class="fas fa-plus"></i> Add Showtime</button></div></div>
+            <div class="stub-grid stub-grid-2">
+                <div class="stub-card"><h3><i class="fas fa-film"></i> Kalki 2898-AD — Today</h3>
+                    <div class="showtime-slot"><div><div style="font-weight:600;">Screen 1 (IMAX)</div><div style="font-size:11px;color:var(--text-muted);">350 seats</div></div><span class="time-badge">10:00 AM</span><span class="stub-tag green">92% Full</span></div>
+                    <div class="showtime-slot"><div><div style="font-weight:600;">Screen 1 (IMAX)</div><div style="font-size:11px;color:var(--text-muted);">350 seats</div></div><span class="time-badge">2:30 PM</span><span class="stub-tag red">Houseful</span></div>
+                    <div class="showtime-slot"><div><div style="font-weight:600;">Screen 2</div><div style="font-size:11px;color:var(--text-muted);">220 seats</div></div><span class="time-badge">7:00 PM</span><span class="stub-tag gold">74% Full</span></div>
+                    <div class="showtime-slot"><div><div style="font-weight:600;">Screen 1 (IMAX)</div><div style="font-size:11px;color:var(--text-muted);">350 seats</div></div><span class="time-badge">10:15 PM</span><span class="stub-tag green">58% Full</span></div>
+                </div>
+                <div class="stub-card"><h3><i class="fas fa-film"></i> Stree 3 — Today</h3>
+                    <div class="showtime-slot"><div><div style="font-weight:600;">Screen 3 (4DX)</div><div style="font-size:11px;color:var(--text-muted);">150 seats</div></div><span class="time-badge">11:00 AM</span><span class="stub-tag green">66% Full</span></div>
+                    <div class="showtime-slot"><div><div style="font-weight:600;">Screen 2</div><div style="font-size:11px;color:var(--text-muted);">220 seats</div></div><span class="time-badge">3:00 PM</span><span class="stub-tag gold">81% Full</span></div>
+                    <div class="showtime-slot"><div><div style="font-weight:600;">Screen 3 (4DX)</div><div style="font-size:11px;color:var(--text-muted);">150 seats</div></div><span class="time-badge">6:30 PM</span><span class="stub-tag red">Houseful</span></div>
+                    <div class="showtime-slot"><div><div style="font-weight:600;">Screen 2</div><div style="font-size:11px;color:var(--text-muted);">220 seats</div></div><span class="time-badge">9:45 PM</span><span class="stub-tag green">44% Full</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+    <div id="page-revenue" class="page">
+        <div class="stub-page">
+            <div class="stub-hero"><div class="stub-hero-icon" style="background:rgba(46,196,182,0.12);color:var(--green);"><i class="fas fa-rupee-sign"></i></div><div><h2>Revenue</h2><p>Detailed financial breakdown — tickets, F&amp;B, convenience fees and net payouts.</p></div><div style="margin-left:auto;"><button class="btn-outline"><i class="fas fa-download"></i> Download Statement</button></div></div>
+            <div class="stub-kpi-row">
+                <div class="stub-kpi"><div class="label">Gross Revenue (MTD)</div><div class="val" style="color:var(--green);">₹ 82.4L</div></div>
+                <div class="stub-kpi"><div class="label">Net After Refunds</div><div class="val" style="color:var(--gold);">₹ 79.1L</div></div>
+                <div class="stub-kpi"><div class="label">F&B Revenue</div><div class="val" style="color:var(--purple);">₹ 14.6L</div></div>
+            </div>
+            <div class="stub-grid stub-grid-2">
+                <div class="stub-card"><h3><i class="fas fa-chart-pie"></i> Revenue by Category</h3>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-ticket-alt"></i> Ticket Sales</div><span class="stub-tag green">₹ 59.2L (72%)</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-utensils"></i> Food &amp; Beverages</div><span class="stub-tag gold">₹ 14.6L (18%)</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-percent"></i> Convenience Fees</div><span class="stub-tag purple">₹ 6.2L (7%)</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-ad"></i> Advertising / In-hall</div><span class="stub-tag red">₹ 2.4L (3%)</span></div>
+                </div>
+                <div class="stub-card"><h3><i class="fas fa-film"></i> Revenue by Movie</h3>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> Kalki 2898-AD</div><span class="stub-tag green">₹ 28.4L</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> Stree 3</div><span class="stub-tag gold">₹ 22.1L</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> Pushpa 3</div><span class="stub-tag purple">₹ 16.8L</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> Robot 3.0</div><span class="stub-tag red">₹ 9.3L</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-film"></i> KGF Chapter 3</div><span class="stub-tag gold">₹ 5.8L</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+    <div id="page-reports" class="page">
+        <div class="stub-page">
+            <div class="stub-hero"><div class="stub-hero-icon" style="background:rgba(255,183,3,0.12);color:var(--gold);"><i class="fas fa-file-invoice"></i></div><div><h2>Reports</h2><p>Generate, schedule and download operational and financial reports.</p></div><div style="margin-left:auto;"><button class="btn-primary"><i class="fas fa-plus"></i> New Report</button></div></div>
+            <div class="stub-card">
+                <h3><i class="fas fa-file-alt"></i> Available Reports</h3>
+                <div class="report-row"><div><div style="font-weight:600;">Daily Booking Summary</div><div style="font-size:12px;color:var(--text-muted);">Auto-generated · Last: 08 Mar 2026, 11:59 PM</div></div><div style="display:flex;gap:8px;"><button class="btn-outline" style="padding:6px 12px;font-size:12px;"><i class="fas fa-eye"></i> View</button><button class="btn-primary" style="padding:6px 12px;font-size:12px;"><i class="fas fa-download"></i> PDF</button></div></div>
+                <div class="report-row"><div><div style="font-weight:600;">Monthly Revenue Report</div><div style="font-size:12px;color:var(--text-muted);">Auto-generated · Last: 01 Mar 2026</div></div><div style="display:flex;gap:8px;"><button class="btn-outline" style="padding:6px 12px;font-size:12px;"><i class="fas fa-eye"></i> View</button><button class="btn-primary" style="padding:6px 12px;font-size:12px;"><i class="fas fa-download"></i> XLSX</button></div></div>
+                <div class="report-row"><div><div style="font-weight:600;">Customer Loyalty Points Ledger</div><div style="font-size:12px;color:var(--text-muted);">On-demand · 3,218 users</div></div><div style="display:flex;gap:8px;"><button class="btn-outline" style="padding:6px 12px;font-size:12px;"><i class="fas fa-eye"></i> View</button><button class="btn-primary" style="padding:6px 12px;font-size:12px;"><i class="fas fa-download"></i> CSV</button></div></div>
+                <div class="report-row"><div><div style="font-weight:600;">Occupancy &amp; Screen Utilisation</div><div style="font-size:12px;color:var(--text-muted);">Weekly · Last: 03 Mar 2026</div></div><div style="display:flex;gap:8px;"><button class="btn-outline" style="padding:6px 12px;font-size:12px;"><i class="fas fa-eye"></i> View</button><button class="btn-primary" style="padding:6px 12px;font-size:12px;"><i class="fas fa-download"></i> PDF</button></div></div>
+                <div class="report-row"><div><div style="font-weight:600;">Refund &amp; Cancellation Report</div><div style="font-size:12px;color:var(--text-muted);">On-demand · 529 cancelled this month</div></div><div style="display:flex;gap:8px;"><button class="btn-outline" style="padding:6px 12px;font-size:12px;"><i class="fas fa-eye"></i> View</button><button class="btn-primary" style="padding:6px 12px;font-size:12px;"><i class="fas fa-download"></i> XLSX</button></div></div>
+            </div>
+        </div>
+    </div>
+
+  
+    <div id="page-coupons" class="page">
+        <div class="stub-page">
+            <div class="stub-hero"><div class="stub-hero-icon" style="background:rgba(230,57,70,0.12);color:var(--red);"><i class="fas fa-percent"></i></div><div><h2>Offers &amp; Coupons</h2><p>Create discount codes, flash offers and loyalty rewards for your audience.</p></div><div style="margin-left:auto;"><button class="btn-primary" onclick="document.getElementById('coupon-modal').classList.add('open')"><i class="fas fa-plus"></i> Create Coupon</button></div></div>
+            <div class="stub-card">
+                <h3><i class="fas fa-tag"></i> Active Coupons</h3>
+                <div class="coupon-card"><div><div class="coupon-code">CINE50</div><div class="coupon-meta">50% off · Max ₹200 · Expires 15 Mar 2026 · 458 uses left</div></div><div style="display:flex;align-items:center;gap:16px;"><div class="coupon-pct">50%</div><span class="stub-tag green">Active</span></div></div>
+                <div class="coupon-card"><div><div class="coupon-code">WEEKEND30</div><div class="coupon-meta">30% off Sat &amp; Sun · Max ₹150 · No expiry · 1,200 uses left</div></div><div style="display:flex;align-items:center;gap:16px;"><div class="coupon-pct">30%</div><span class="stub-tag green">Active</span></div></div>
+                <div class="coupon-card" style="opacity:0.5;"><div><div class="coupon-code">NEWYEAR25</div><div class="coupon-meta">Expired 31 Jan 2026 · 3,421 total uses</div></div><div style="display:flex;align-items:center;gap:16px;"><div class="coupon-pct" style="color:var(--text-muted);">25%</div><span class="stub-tag red">Expired</span></div></div>
+                <div class="coupon-card"><div><div class="coupon-code">FIRSTSHOW</div><div class="coupon-meta">₹100 flat off on first booking per user · Ongoing</div></div><div style="display:flex;align-items:center;gap:16px;"><div class="coupon-pct">₹100</div><span class="stub-tag gold">Running</span></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-settings" class="page">
+        <div class="stub-page">
+            <div class="stub-hero"><div class="stub-hero-icon" style="background:rgba(255,255,255,0.07);color:var(--text-muted);"><i class="fas fa-cog"></i></div><div><h2>Settings</h2><p>System preferences, integrations, notification config and security options.</p></div></div>
+            <div class="stub-grid stub-grid-2">
+                <div class="stub-card"><h3><i class="fas fa-bell"></i> Notifications</h3>
+                    <div class="setting-row"><div><div class="setting-label">Email on new booking</div><div class="setting-sub">Send admin email for every confirmed booking</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+                    <div class="setting-row"><div><div class="setting-label">SMS alerts</div><div class="setting-sub">Send SMS to customer after booking</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+                    <div class="setting-row"><div><div class="setting-label">Cancellation alerts</div><div class="setting-sub">Notify admin on each cancellation</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+                    <div class="setting-row"><div><div class="setting-label">Weekly digest email</div><div class="setting-sub">Summary report every Monday 9 AM</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+                </div>
+                <div class="stub-card"><h3><i class="fas fa-shield-alt"></i> Security</h3>
+                    <div class="setting-row"><div><div class="setting-label">Two-factor authentication</div><div class="setting-sub">Require OTP for admin login</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+                    <div class="setting-row"><div><div class="setting-label">Session timeout</div><div class="setting-sub">Auto-logout after 30 min inactivity</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+                    <div class="setting-row"><div><div class="setting-label">IP whitelist</div><div class="setting-sub">Restrict admin access to known IPs</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+                </div>
+                <div class="stub-card"><h3><i class="fas fa-plug"></i> Integrations</h3>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-credit-card"></i> Razorpay Payment Gateway</div><span class="stub-tag green">Connected</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-sms"></i> Twilio SMS</div><span class="stub-tag green">Connected</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-envelope"></i> SendGrid Email</div><span class="stub-tag green">Connected</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fab fa-google"></i> Google Analytics</div><span class="stub-tag gold">Pending setup</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-tv"></i> OTT Metadata Feed</div><span class="stub-tag red">Disconnected</span></div>
+                </div>
+                <div class="stub-card"><h3><i class="fas fa-database"></i> System</h3>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-clock"></i> Timezone</div><span style="font-size:13px;color:var(--text-muted);">IST (UTC+5:30)</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-rupee-sign"></i> Currency</div><span style="font-size:13px;color:var(--text-muted);">INR (₹)</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-server"></i> DB Backup</div><span class="stub-tag green">Auto · Daily 2 AM</span></div>
+                    <div class="stub-list-item"><div class="left"><i class="fas fa-code-branch"></i> App Version</div><span style="font-size:13px;font-family:var(--font-mono);color:var(--text-muted);">v3.4.1</span></div>
+                    <div style="margin-top:16px;display:flex;gap:10px;"><button class="btn-outline" style="font-size:12px;padding:8px 14px;"><i class="fas fa-trash"></i> Clear Cache</button><button class="btn-primary" style="font-size:12px;padding:8px 14px;"><i class="fas fa-save"></i> Save Changes</button></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="modal-overlay" id="logout-modal">
+    <div class="modal">
+        <h2><i class="fas fa-sign-out-alt" style="color:var(--red);"></i> Confirm Logout</h2>
+        <p>You're about to log out of the CineMax admin portal. Any unsaved changes will be lost.</p>
+        <div class="modal-btns">
+            <button class="btn-outline" onclick="document.getElementById('logout-modal').classList.remove('open')">Cancel</button>
+            <a href="/admin/logout"><button class="btn-primary"><i class="fas fa-sign-out-alt"></i> Logout</button></a>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal-overlay" id="coupon-modal">
+    <div class="modal">
+        <h2><i class="fas fa-percent" style="color:var(--red);"></i> Create Coupon</h2>
+        <p>Fill in the details to launch a new discount coupon.</p>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            <input style="background:var(--bg-dark);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text-primary);font-family:var(--font-body);font-size:13px;" placeholder="Coupon Code (e.g. SUMMER20)" />
+            <input style="background:var(--bg-dark);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text-primary);font-family:var(--font-body);font-size:13px;" placeholder="Discount % or flat ₹ amount" />
+            <input style="background:var(--bg-dark);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text-primary);font-family:var(--font-body);font-size:13px;" placeholder="Max discount cap (₹)" />
+            <input style="background:var(--bg-dark);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text-primary);font-family:var(--font-body);font-size:13px;" type="date" placeholder="Expiry date" />
+        </div>
+        <div class="modal-btns">
+            <button class="btn-outline" onclick="document.getElementById('coupon-modal').classList.remove('open')">Cancel</button>
+            <button class="btn-primary" onclick="document.getElementById('coupon-modal').classList.remove('open')"><i class="fas fa-check"></i> Create</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const pageMap = {
+        'dashboard':'Admin Dashboard','analytics':'Analytics','alerts':'Alerts','genres':'Genres',
+        'featured':'Featured Movies','bookings':'Bookings','customers':'Customers',
+        'screens':'Screens & Seats','showtimes':'Showtimes','revenue':'Revenue',
+        'reports':'Reports','coupons':'Offers & Coupons','settings':'Settings'
+    };
+
+    function showPage(id, btn) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        const pg = document.getElementById('page-' + id);
+        if (pg) pg.classList.add('active');
+        document.getElementById('topbar-crumb').textContent = pageMap[id] || id;
+        document.getElementById('topbar-title').innerHTML = '<i class="fas fa-tachometer-alt" style="color:var(--red);font-size:22px;"></i> &nbsp;' + (pageMap[id] || id);
+        if (btn) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            btn.classList.add('active');
+        }
+        document.getElementById('notif-panel').classList.remove('open');
+    }
+
+    document.querySelectorAll('.chart-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', function() {
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+
+    function toggleNotif() {
+        document.getElementById('notif-panel').classList.toggle('open');
+    }
+
+    function refreshAnim(el) {
+        const icon = document.getElementById('refresh-icon');
+        icon.style.transition = 'transform 0.6s';
+        icon.style.transform = 'rotate(360deg)';
+        setTimeout(() => { icon.style.transition = ''; icon.style.transform = ''; }, 700);
+    }
+
+    document.addEventListener('click', function(e) {
+        const panel = document.getElementById('notif-panel');
+        if (!panel.contains(e.target) && !e.target.closest('.icon-btn')) {
+            panel.classList.remove('open');
+        }
+        const modals = document.querySelectorAll('.modal-overlay');
+        modals.forEach(m => { if (e.target === m) m.classList.remove('open'); });
+    });
+
+    document.querySelector('.logout-btn').addEventListener('click', function(e) {
+        e.preventDefault();
+        document.getElementById('logout-modal').classList.add('open');
+    });
+</script>
+</body>
+</html>

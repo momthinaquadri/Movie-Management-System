@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <title>CineMa — Book Movie Tickets Online</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root{--red:#E63946;--red2:#c1121f;--gold:#FFB703;--dark:#08080f;--dark2:#0f0f1a;--card:#13131e;--card2:#1a1a2a;--border:rgba(255,255,255,0.07);--white:#f4f4f8;--muted:#7a7a9a;--dim:#3a3a55;--green:#2ec4b6;--purple:#7b2fff;--fn:'Bebas Neue',sans-serif;--fb:'DM Sans',sans-serif;--fm:'JetBrains Mono',monospace;}
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+        html{scroll-behavior:smooth;}
+        body{font-family:var(--fb);background:var(--dark);color:var(--white);overflow-x:hidden;}
+        ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--dark);}::-webkit-scrollbar-thumb{background:var(--red);border-radius:4px;}
+
+       
+        .sp{position:fixed;inset:0;z-index:900;display:flex;align-items:flex-start;justify-content:flex-end;pointer-events:none;}
+        .sp-bg{position:absolute;inset:0;background:rgba(0,0,0,0);backdrop-filter:blur(0px);transition:background .4s,backdrop-filter .4s;}
+        .sp.open .sp-bg{background:rgba(0,0,0,.75);backdrop-filter:blur(7px);pointer-events:all;}
+        .sp-body{position:relative;z-index:2;width:560px;max-width:95vw;height:100vh;background:var(--dark2);border-left:1px solid var(--border);transform:translateX(100%);transition:transform .4s cubic-bezier(.22,1,.36,1);overflow-y:auto;pointer-events:all;}
+        .sp.open .sp-body{transform:translateX(0);}
+        .sp-body::-webkit-scrollbar{width:4px;}.sp-body::-webkit-scrollbar-thumb{background:var(--red);}
+        .sp-head{display:flex;align-items:center;justify-content:space-between;padding:22px 28px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--dark2);z-index:10;}
+        .sp-title{font-family:var(--fn);font-size:26px;letter-spacing:2px;}
+        .sp-close{width:36px;height:36px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:.2s;font-size:14px;}
+        .sp-close:hover{background:rgba(230,57,70,.15);color:var(--red);border-color:rgba(230,57,70,.4);}
+        .sp-content{padding:26px 28px;}
+
+        
+        .plabel{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--red);margin-bottom:14px;}
+        .pcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:10px;cursor:pointer;transition:all .2s;}
+        .pcard:hover{border-color:rgba(230,57,70,.35);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.4);}
+        .pcard-top{display:flex;align-items:center;gap:14px;margin-bottom:10px;}
+        .pcard-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+        .pcard-name{font-size:14px;font-weight:700;margin-bottom:3px;}
+        .pcard-meta{font-size:12px;color:var(--muted);line-height:1.5;}
+        .pcard-foot{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin-top:10px;}
+        .ptag{padding:3px 10px;border-radius:6px;font-size:10px;font-weight:700;}
+        .ptag.r{background:rgba(230,57,70,.12);color:var(--red);}
+        .ptag.g{background:rgba(255,183,3,.12);color:var(--gold);}
+        .ptag.t{background:rgba(46,196,182,.12);color:var(--green);}
+        .ptag.p{background:rgba(123,47,255,.12);color:var(--purple);}
+        .pprice{font-family:var(--fm);font-weight:600;font-size:13px;}
+        .pgrid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+        .pmini{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;cursor:pointer;transition:.2s;}
+        .pmini:hover{border-color:var(--red);background:rgba(230,57,70,.06);}
+        .pmini .em{font-size:28px;display:block;margin-bottom:7px;}
+        .pmini .nm{font-size:12px;font-weight:700;margin-bottom:2px;}
+        .pmini .ct{font-size:11px;color:var(--muted);}
+        .pdiv{height:1px;background:var(--border);margin:20px 0;}
+        .pstats{display:flex;gap:10px;margin-bottom:20px;}
+        .pstat{flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;}
+        .pstat .v{font-family:var(--fn);font-size:32px;letter-spacing:1px;line-height:1;}
+        .pstat .v span{color:var(--red);}
+        .pstat .l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;}
+        .pbtn{width:100%;background:var(--red);color:#fff;border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--fb);display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;margin-top:6px;}
+        .pbtn:hover{background:var(--red2);}
+        .pbtn.out{background:transparent;border:1px solid var(--border);color:var(--muted);}
+        .pbtn.out:hover{border-color:var(--red);color:var(--red);}
+        .pfld{margin-bottom:14px;}
+        .pfld label{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:6px;}
+        .pfld input,.pfld select,.pfld textarea{width:100%;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:11px 14px;color:var(--white);font-family:var(--fb);font-size:14px;outline:none;transition:.2s;}
+        .pfld input:focus,.pfld select:focus{border-color:rgba(230,57,70,.5);}
+        .pfld textarea{resize:vertical;min-height:80px;}
+        .pfld select option{background:var(--dark2);}
+        .pnews{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+        .pnews:last-child{border:none;}
+        .pnews-dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+        .pnews-title{font-size:13px;font-weight:600;margin-bottom:3px;line-height:1.45;}
+        .pnews-time{font-size:11px;color:var(--muted);}
+        .pjob{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:17px;margin-bottom:10px;cursor:pointer;transition:.2s;}
+        .pjob:hover{border-color:rgba(230,57,70,.35);}
+        .pjob-title{font-size:14px;font-weight:700;margin-bottom:8px;}
+        .pjob-tags{display:flex;gap:7px;flex-wrap:wrap;}
+        .pfaq-item{margin-bottom:8px;}
+        .pfaq-q{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 16px;cursor:pointer;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;transition:.2s;}
+        .pfaq-q:hover{border-color:rgba(230,57,70,.3);}
+        .pfaq-a{padding:11px 16px;font-size:13px;color:var(--muted);line-height:1.75;display:none;}
+        .pfaq-item.open .pfaq-a{display:block;}
+        .pfaq-item.open .pfaq-q{background:rgba(230,57,70,.08);border-color:rgba(230,57,70,.3);color:var(--red);}
+        .refund-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;}
+        .refund-row:last-child{border:none;}
+
+        
+        .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:13px 22px;font-size:13px;font-weight:600;z-index:9999;display:flex;align-items:center;gap:9px;transition:transform .4s cubic-bezier(.22,1,.36,1);box-shadow:0 10px 40px rgba(0,0,0,.5);}
+        .toast.show{transform:translateX(-50%) translateY(0);}
+        .toast i{color:var(--green);}
+
+       
+        nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:66px;background:rgba(8,8,15,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+        .nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+        .logo-mark{width:38px;height:38px;background:var(--red);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 18px rgba(230,57,70,.45);}
+        .logo-name{font-family:var(--fn);font-size:24px;letter-spacing:2px;}
+        .logo-name span{color:var(--red);}
+        .nav-links{display:flex;align-items:center;gap:6px;list-style:none;}
+        .nav-links a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;padding:7px 14px;border-radius:8px;transition:.2s;cursor:pointer;}
+        .nav-links a:hover{color:var(--white);background:rgba(255,255,255,.06);}
+        .nav-right{display:flex;align-items:center;gap:10px;}
+        .city-btn{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:12px;color:var(--muted);cursor:pointer;font-family:var(--fb);}
+        .city-btn i{color:var(--red);}
+        .nav-login{background:transparent;border:1px solid var(--border);color:var(--white);padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--fb);transition:.2s;}
+        .nav-login:hover{border-color:var(--red);color:var(--red);}
+        .nav-admin{background:var(--red);color:#fff;border:none;padding:9px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--fb);display:flex;align-items:center;gap:7px;transition:.2s;text-decoration:none;}
+        .nav-admin:hover{background:var(--red2);}
+
+        
+        .ticker-strip{width:100%;background:var(--red);padding:8px 0;overflow:hidden;margin-top:66px;}
+        .ticker-inner{display:flex;white-space:nowrap;animation:ticker 28s linear infinite;}
+        .ticker-item{font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:0 40px;}
+        .ticker-item i{margin-right:6px;}
+        @keyframes ticker{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+        
+        .hero{min-height:100vh;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+        .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(230,57,70,.12) 0%,transparent 70%),radial-gradient(ellipse 40% 40% at 20% 80%,rgba(123,47,255,.08) 0%,transparent 60%),radial-gradient(ellipse 50% 50% at 80% 20%,rgba(255,183,3,.06) 0%,transparent 60%),var(--dark);}
+        .hero-bg::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(-45deg,transparent,transparent 60px,rgba(255,255,255,.015) 60px,rgba(255,255,255,.015) 61px);}
+        .particle{position:absolute;border-radius:50%;pointer-events:none;animation:floatUp linear infinite;opacity:0;}
+        @keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:0;}10%{opacity:.6;}90%{opacity:.3;}100%{transform:translateY(-100vh) scale(.3);opacity:0;}}
+        .hero-content{position:relative;z-index:5;text-align:center;padding:60px 24px 0;animation:heroIn .8s ease both;}
+        @keyframes heroIn{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+        .hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(230,57,70,.12);border:1px solid rgba(230,57,70,.3);border-radius:20px;padding:6px 16px;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:24px;}
+        .live-dot{width:7px;height:7px;background:var(--red);border-radius:50%;animation:pulse 1.4s infinite;}
+        @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(230,57,70,.5);}50%{opacity:.8;box-shadow:0 0 0 8px transparent;}}
+        .hero-title{font-family:var(--fn);font-size:clamp(60px,9vw,120px);letter-spacing:4px;line-height:.92;margin-bottom:10px;}
+        .hero-title .line2{color:var(--red);}
+        .hero-title .line3{color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.3);font-size:.65em;letter-spacing:14px;}
+        .hero-sub{font-size:16px;color:var(--muted);max-width:500px;margin:22px auto 38px;line-height:1.7;}
+        .search-row{display:flex;align-items:center;background:var(--card);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px 6px 6px 20px;max-width:700px;width:100%;margin:0 auto 48px;box-shadow:0 20px 60px rgba(0,0,0,.5);gap:10px;}
+        .search-row i{color:var(--muted);font-size:16px;flex-shrink:0;}
+        .search-row input{flex:1;background:none;border:none;outline:none;color:var(--white);font-size:15px;font-family:var(--fb);}
+        .search-row input::placeholder{color:var(--muted);}
+        .search-divider{width:1px;height:28px;background:var(--border);flex-shrink:0;}
+        .search-city{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);padding:0 12px;cursor:pointer;flex-shrink:0;}
+        .search-city i{color:var(--red);}
+        .search-btn{background:var(--red);color:#fff;border:none;border-radius:10px;padding:12px 28px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--fb);display:flex;align-items:center;gap:8px;transition:.2s;flex-shrink:0;}
+        .search-btn:hover{background:var(--red2);transform:scale(1.03);}
+        .hero-cta{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:56px;}
+        .cta-main{background:var(--red);color:#fff;border:none;border-radius:12px;padding:16px 40px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--fb);display:flex;align-items:center;gap:10px;text-decoration:none;transition:all .25s;box-shadow:0 8px 32px rgba(230,57,70,.35);}
+        .cta-main:hover{background:var(--red2);transform:translateY(-3px);box-shadow:0 14px 40px rgba(230,57,70,.45);}
+        .cta-secondary{background:rgba(255,255,255,.05);color:var(--white);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:16px 36px;font-size:15px;font-weight:600;cursor:pointer;font-family:var(--fb);display:flex;align-items:center;gap:10px;text-decoration:none;transition:all .25s;backdrop-filter:blur(8px);}
+        .cta-secondary:hover{background:rgba(255,255,255,.1);transform:translateY(-3px);}
+        .hero-stats{display:flex;align-items:center;justify-content:center;position:relative;z-index:5;padding:0 24px 70px;animation:heroIn .8s ease .2s both;}
+        .stat-item{text-align:center;padding:0 40px;border-right:1px solid var(--border);}
+        .stat-item:last-child{border-right:none;}
+        .stat-num{font-family:var(--fn);font-size:44px;letter-spacing:1px;line-height:1;}
+        .stat-num span{color:var(--red);}
+        .stat-lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-top:4px;}
+
+       
+        section{padding:70px 48px;}
+        .sec-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:32px;}
+        .sec-label{font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--red);margin-bottom:8px;}
+        .sec-title{font-family:var(--fn);font-size:40px;letter-spacing:2px;line-height:1;}
+        .sec-link{font-size:13px;color:var(--red);text-decoration:none;font-weight:600;display:flex;align-items:center;gap:5px;transition:.2s;cursor:pointer;}
+        .sec-link:hover{gap:10px;}
+
+        
+        .movies-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;}
+        .movie-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .3s,border-color .3s,box-shadow .3s;position:relative;}
+        .movie-card:hover{transform:translateY(-8px);border-color:rgba(230,57,70,.4);box-shadow:0 20px 50px rgba(0,0,0,.5);}
+        .movie-poster{height:230px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+        .movie-poster-inner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;transition:transform .4s;}
+        .movie-card:hover .movie-poster-inner{transform:scale(1.12);}
+        .poster-overlay{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(19,19,30,.98) 100%);}
+        .poster-tag{position:absolute;top:10px;left:10px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:var(--red);}
+        .poster-tag.gold{background:var(--gold);color:#000;}
+        .poster-tag.green{background:var(--green);color:#000;}
+        .poster-rating{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);padding:4px 9px;border-radius:7px;font-size:12px;font-weight:700;color:var(--gold);display:flex;align-items:center;gap:4px;}
+        .poster-quick-book{position:absolute;bottom:12px;left:50%;transform:translateX(-50%) translateY(10px);opacity:0;background:var(--red);color:#fff;border:none;border-radius:8px;padding:9px 22px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:var(--fb);transition:all .3s;text-decoration:none;}
+        .movie-card:hover .poster-quick-book{opacity:1;transform:translateX(-50%) translateY(0);}
+        .movie-info{padding:14px 14px 16px;}
+        .movie-name{font-size:14px;font-weight:700;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .movie-meta-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+        .meta-chip{font-size:10px;padding:2px 8px;border-radius:4px;background:rgba(255,255,255,.06);color:var(--muted);font-weight:500;}
+        .meta-chip.lang{border-left:2px solid var(--red);}
+        .movie-avail{display:flex;align-items:center;justify-content:space-between;font-size:11px;}
+        .avail-label{color:var(--muted);}
+        .avail-fill{width:90px;height:3px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;}
+        .avail-bar{height:100%;border-radius:3px;}
+
+       
+        .categories-bg{background:var(--dark2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+        .cats-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;}
+        .cat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 14px;text-align:center;cursor:pointer;transition:all .25s;}
+        .cat-card:hover{border-color:var(--red);transform:translateY(-4px);background:rgba(230,57,70,.06);}
+        .cat-icon{font-size:32px;margin-bottom:10px;display:block;}
+        .cat-name{font-size:12px;font-weight:700;letter-spacing:.5px;margin-bottom:4px;}
+        .cat-count{font-size:11px;color:var(--muted);}
+
+      
+        .offers-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+        .offer-card{border-radius:16px;padding:24px;position:relative;overflow:hidden;cursor:pointer;transition:transform .3s;}
+        .offer-card:hover{transform:scale(1.02);}
+        .offer-card.red{background:linear-gradient(135deg,rgba(230,57,70,.2),rgba(193,18,31,.1));border:1px solid rgba(230,57,70,.25);}
+        .offer-card.gold{background:linear-gradient(135deg,rgba(255,183,3,.15),rgba(200,119,0,.08));border:1px solid rgba(255,183,3,.2);}
+        .offer-card.green{background:linear-gradient(135deg,rgba(46,196,182,.15),rgba(10,110,104,.08));border:1px solid rgba(46,196,182,.2);}
+        .offer-badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:12px;}
+        .offer-card.red .offer-badge{background:rgba(230,57,70,.2);color:var(--red);}
+        .offer-card.gold .offer-badge{background:rgba(255,183,3,.2);color:var(--gold);}
+        .offer-card.green .offer-badge{background:rgba(46,196,182,.2);color:var(--green);}
+        .offer-title{font-family:var(--fn);font-size:26px;letter-spacing:1px;margin-bottom:8px;}
+        .offer-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px;}
+        .offer-code{font-family:var(--fm);font-size:15px;font-weight:600;letter-spacing:3px;}
+        .offer-card.red .offer-code{color:var(--red);}
+        .offer-card.gold .offer-code{color:var(--gold);}
+        .offer-card.green .offer-code{color:var(--green);}
+        .offer-icon{position:absolute;bottom:-10px;right:-10px;font-size:80px;opacity:.08;line-height:1;}
+
+       
+        .coming-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+        .coming-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:all .3s;}
+        .coming-card:hover{transform:translateY(-6px);border-color:rgba(255,183,3,.3);}
+        .coming-poster{height:190px;display:flex;align-items:center;justify-content:center;font-size:60px;position:relative;}
+        .coming-overlay{position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(19,19,30,.98) 100%);}
+        .coming-countdown{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);backdrop-filter:blur(8px);border-radius:8px;padding:5px 14px;font-size:11px;font-family:var(--fm);color:var(--gold);white-space:nowrap;display:flex;align-items:center;gap:5px;}
+        .coming-info{padding:14px;}
+        .coming-name{font-size:14px;font-weight:700;margin-bottom:5px;}
+        .coming-date{font-size:12px;color:var(--muted);}
+        .coming-remind{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:12px;font-weight:600;color:var(--gold);cursor:pointer;width:fit-content;}
+
+   
+        .exp-bg{background:var(--dark2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+        .exp-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:center;}
+        .exp-left .sec-title{font-size:52px;margin-bottom:20px;}
+        .exp-left p{font-size:15px;color:var(--muted);line-height:1.75;margin-bottom:32px;max-width:460px;}
+        .exp-features{display:flex;flex-direction:column;gap:14px;}
+        .feat-item{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;transition:.2s;}
+        .feat-item:hover{border-color:rgba(230,57,70,.3);}
+        .feat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+        .feat-icon.red{background:rgba(230,57,70,.12);}
+        .feat-icon.gold{background:rgba(255,183,3,.12);}
+        .feat-icon.green{background:rgba(46,196,182,.12);}
+        .feat-icon.purple{background:rgba(123,47,255,.12);}
+        .feat-text strong{display:block;font-size:14px;font-weight:700;margin-bottom:2px;}
+        .feat-text span{font-size:12px;color:var(--muted);}
+        .reviews-col{display:flex;flex-direction:column;gap:14px;}
+        .review-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;}
+        .review-top{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+        .reviewer-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0;}
+        .reviewer-name{font-size:14px;font-weight:700;}
+        .reviewer-city{font-size:11px;color:var(--muted);}
+        .review-stars{margin-left:auto;color:var(--gold);font-size:12px;}
+        .review-text{font-size:13px;color:var(--muted);line-height:1.65;}
+        .review-movie{font-size:11px;margin-top:10px;color:var(--red);font-weight:600;}
+
+        
+        .cities-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;}
+        .city-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 12px;text-align:center;cursor:pointer;transition:all .2s;}
+        .city-card:hover{border-color:var(--red);background:rgba(230,57,70,.06);transform:translateY(-3px);}
+        .city-emoji{font-size:28px;display:block;margin-bottom:8px;}
+        .city-name{font-size:13px;font-weight:700;margin-bottom:3px;}
+        .city-screens{font-size:11px;color:var(--muted);}
+
+       
+        footer{background:var(--dark2);border-top:1px solid var(--border);padding:60px 48px 32px;}
+        .footer-grid{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;gap:40px;margin-bottom:50px;}
+        .footer-brand .logo-name{font-size:28px;margin-bottom:12px;display:block;}
+        .footer-brand p{font-size:13px;color:var(--muted);line-height:1.7;max-width:260px;margin-bottom:20px;}
+        .footer-socials{display:flex;gap:10px;}
+        .social-btn{width:36px;height:36px;background:var(--card);border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--muted);cursor:pointer;transition:.2s;text-decoration:none;}
+        .social-btn:hover{border-color:var(--red);color:var(--red);}
+        .footer-col h4{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:18px;}
+        .footer-links{list-style:none;display:flex;flex-direction:column;gap:10px;}
+        .footer-links a,.footer-links span{font-size:13px;color:var(--muted);text-decoration:none;transition:.2s;cursor:pointer;}
+        .footer-links a:hover,.footer-links span:hover{color:var(--white);}
+        .footer-bottom{border-top:1px solid var(--border);padding-top:24px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--dim);}
+        .app-badges{display:flex;gap:10px;}
+        .app-badge{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:8px 14px;font-size:11px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;transition:.2s;}
+        .app-badge:hover{border-color:rgba(255,255,255,.2);color:var(--white);}
+
+       
+        .reveal{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease;}
+        .reveal.visible{opacity:1;transform:translateY(0);}
+        .reveal-delay-1{transition-delay:.1s;}
+        .reveal-delay-2{transition-delay:.2s;}
+        .reveal-delay-3{transition-delay:.3s;}
+        .reveal-delay-4{transition-delay:.4s;}
+
+       
+        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:500;align-items:center;justify-content:center;}
+        .modal-overlay.open{display:flex;}
+        .modal-box{background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:32px;width:480px;max-width:92vw;animation:modalIn .3s ease;}
+        @keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
+        .modal-box h3{font-family:var(--fn);font-size:28px;letter-spacing:2px;margin-bottom:20px;}
+        .city-select-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:320px;overflow-y:auto;}
+        .city-select-btn{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;cursor:pointer;transition:.2s;font-family:var(--fb);color:var(--white);}
+        .city-select-btn:hover{border-color:var(--red);color:var(--red);background:rgba(230,57,70,.07);}
+        .city-select-btn .em{font-size:22px;display:block;margin-bottom:5px;}
+        .city-select-btn .nm{font-size:12px;font-weight:600;}
+    </style>
+</head>
+<body>
+
+<div class="sp" id="sp">
+    <div class="sp-bg" onclick="closePanel()"></div>
+    <div class="sp-body">
+        <div class="sp-head">
+            <div class="sp-title" id="sp-title"></div>
+            <div class="sp-close" onclick="closePanel()"><i class="fas fa-times"></i></div>
+        </div>
+        <div class="sp-content" id="sp-content"></div>
+    </div>
+</div>
+
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toast-msg"></span></div>
+
+<nav>
+    <a href="/" class="nav-logo">
+        <div class="logo-mark"><i class="fas fa-film"></i></div>
+        <div class="logo-name">CINE<span>MAX</span></div>
+    </a>
+    <ul class="nav-links">
+        <li><a href="/movies">Movies</a></li>
+        <li><a onclick="P('events')">Events</a></li>
+        <li><a onclick="P('plays')">Plays</a></li>
+        <li><a onclick="P('sports')">Sports</a></li>
+        <li><a onclick="P('activities')">Activities</a></li>
+        <li><a onclick="P('fnb')">F&amp;B</a></li>
+    </ul>
+    <div class="nav-right">
+        <div class="city-btn" onclick="openCityModal()">
+            <i class="fas fa-map-marker-alt"></i>
+            <span id="selected-city">Mumbai</span>
+            <i class="fas fa-chevron-down" style="font-size:10px;"></i>
+        </div>
+        <button class="nav-login" onclick="P('signin')">Sign In</button>
+        <a href="/login" class="nav-admin"><i class="fas fa-shield-alt"></i> Admin</a>
+    </div>
+</nav>
+
+<!-- ═══ TICKER ═══ -->
+<div class="ticker-strip">
+    <div class="ticker-inner">
+        <span class="ticker-item"><i class="fas fa-fire"></i> Kalki 2898-AD — Houseful this weekend</span>
+        <span class="ticker-item"><i class="fas fa-star"></i> Stree 3 — Rating 9.2/10 · Book Now</span>
+        <span class="ticker-item"><i class="fas fa-bolt"></i> CINE50 — 50% off on weekday bookings</span>
+        <span class="ticker-item"><i class="fas fa-crown"></i> Pushpa 3 Grand Premiere — Limited seats</span>
+        <span class="ticker-item"><i class="fas fa-percent"></i> Free popcorn with IMAX bookings this week</span>
+        <span class="ticker-item"><i class="fas fa-fire"></i> Kalki 2898-AD — Houseful this weekend</span>
+        <span class="ticker-item"><i class="fas fa-star"></i> Stree 3 — Rating 9.2/10 · Book Now</span>
+        <span class="ticker-item"><i class="fas fa-bolt"></i> CINE50 — 50% off on weekday bookings</span>
+        <span class="ticker-item"><i class="fas fa-crown"></i> Pushpa 3 Grand Premiere — Limited seats</span>
+        <span class="ticker-item"><i class="fas fa-percent"></i> Free popcorn with IMAX bookings this week</span>
+    </div>
+</div>
+
+<div class="hero">
+    <div class="hero-bg"></div>
+    <div class="particle" style="width:4px;height:4px;background:#e63946;left:10%;animation-duration:18s;animation-delay:0s;"></div>
+    <div class="particle" style="width:3px;height:3px;background:#ffb703;left:22%;animation-duration:22s;animation-delay:3s;"></div>
+    <div class="particle" style="width:5px;height:5px;background:#e63946;left:40%;animation-duration:16s;animation-delay:6s;"></div>
+    <div class="particle" style="width:3px;height:3px;background:#2ec4b6;left:65%;animation-duration:20s;animation-delay:1s;"></div>
+    <div class="particle" style="width:4px;height:4px;background:#ffb703;left:80%;animation-duration:17s;animation-delay:9s;"></div>
+    <div class="particle" style="width:6px;height:6px;background:#7b2fff;left:55%;animation-duration:25s;animation-delay:4s;"></div>
+    <div class="particle" style="width:3px;height:3px;background:#e63946;left:90%;animation-duration:19s;animation-delay:12s;"></div>
+    <div class="hero-content">
+        <div class="hero-eyebrow"><div class="live-dot"></div> Live ticketing — Book in seconds</div>
+        <h1 class="hero-title">
+            <div>YOUR NEXT</div>
+            <div class="line2">BLOCKBUSTER</div>
+            <div class="line3">EXPERIENCE AWAITS</div>
+        </h1>
+        <p class="hero-sub">India's most-loved movie ticketing platform. Book tickets for 500+ movies across 1,200+ screens in 80+ cities. Instant confirmation, zero hassle.</p>
+        <div class="search-row">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search movies, events, plays…" id="search-input"/>
+            <div class="search-divider"></div>
+            <div class="search-city" onclick="openCityModal()">
+                <i class="fas fa-map-marker-alt"></i>
+                <span id="search-city-label">Mumbai</span>
+            </div>
+            <button class="search-btn"><i class="fas fa-search"></i> Search</button>
+        </div>
+        <div class="hero-cta">
+            <a href="/movies" class="cta-main"><i class="fas fa-ticket-alt"></i> Book Tickets Now</a>
+            <a href="/movies" class="cta-secondary"><i class="fas fa-play-circle"></i> Explore Movies</a>
+        </div>
+    </div>
+    <div class="hero-stats">
+        <div class="stat-item"><div class="stat-num">500<span>+</span></div><div class="stat-lbl">Movies Running</div></div>
+        <div class="stat-item"><div class="stat-num">1,<span>200</span></div><div class="stat-lbl">Screens Nationwide</div></div>
+        <div class="stat-item"><div class="stat-num">80<span>+</span></div><div class="stat-lbl">Cities Covered</div></div>
+        <div class="stat-item"><div class="stat-num">2<span>M+</span></div><div class="stat-lbl">Happy Moviegoers</div></div>
+    </div>
+</div>
+
+<section>
+    <div class="sec-header reveal">
+        <div><div class="sec-label"><i class="fas fa-fire"></i> &nbsp;Trending Now</div><div class="sec-title">NOW SHOWING</div></div>
+        <a href="/movies" class="sec-link">See all movies <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="movies-grid">
+        <div class="movie-card reveal reveal-delay-1">
+            <div class="movie-poster" style="background:linear-gradient(135deg,#1a0505,#4a0f0f);">
+                <div class="movie-poster-inner">🔥</div><div class="poster-overlay"></div>
+                <div class="poster-tag">TRENDING</div><div class="poster-rating"><i class="fas fa-star"></i> 9.1</div>
+                <a href="/movies" class="poster-quick-book">Book Now</a>
+            </div>
+            <div class="movie-info"><div class="movie-name">Kalki 2898-AD</div>
+                <div class="movie-meta-row"><span class="meta-chip lang">Hindi</span><span class="meta-chip">IMAX</span><span class="meta-chip">3h 2m</span><span class="meta-chip">Sci-Fi</span></div>
+                <div class="movie-avail"><span class="avail-label">92% Booked</span><div class="avail-fill"><div class="avail-bar" style="width:92%;background:var(--red);"></div></div></div>
+            </div>
+        </div>
+        <div class="movie-card reveal reveal-delay-2">
+            <div class="movie-poster" style="background:linear-gradient(135deg,#06060f,#1a1050);">
+                <div class="movie-poster-inner">👻</div><div class="poster-overlay"></div>
+                <div class="poster-tag gold">NEW</div><div class="poster-rating"><i class="fas fa-star"></i> 8.8</div>
+                <a href="/movies" class="poster-quick-book">Book Now</a>
+            </div>
+            <div class="movie-info"><div class="movie-name">Stree 3</div>
+                <div class="movie-meta-row"><span class="meta-chip lang">Hindi</span><span class="meta-chip">4DX</span><span class="meta-chip">2h 18m</span><span class="meta-chip">Horror</span></div>
+                <div class="movie-avail"><span class="avail-label">88% Booked</span><div class="avail-fill"><div class="avail-bar" style="width:88%;background:#7b2fff;"></div></div></div>
+            </div>
+        </div>
+        <div class="movie-card reveal reveal-delay-3">
+            <div class="movie-poster" style="background:linear-gradient(135deg,#060f06,#1a4010);">
+                <div class="movie-poster-inner">🌿</div><div class="poster-overlay"></div>
+                <div class="poster-tag" style="background:var(--gold);color:#000;">PREMIERE</div><div class="poster-rating"><i class="fas fa-star"></i> 8.5</div>
+                <a href="/movies" class="poster-quick-book">Book Now</a>
+            </div>
+            <div class="movie-info"><div class="movie-name">Pushpa 3</div>
+                <div class="movie-meta-row"><span class="meta-chip lang">Telugu</span><span class="meta-chip">3h 20m</span><span class="meta-chip">Action</span></div>
+                <div class="movie-avail"><span class="avail-label">75% Booked</span><div class="avail-fill"><div class="avail-bar" style="width:75%;background:var(--gold);"></div></div></div>
+            </div>
+        </div>
+        <div class="movie-card reveal reveal-delay-4">
+            <div class="movie-poster" style="background:linear-gradient(135deg,#05101a,#102040);">
+                <div class="movie-poster-inner">🤖</div><div class="poster-overlay"></div>
+                <div class="poster-rating"><i class="fas fa-star"></i> 8.2</div>
+                <a href="/movies" class="poster-quick-book">Book Now</a>
+            </div>
+            <div class="movie-info"><div class="movie-name">Robot 3.0</div>
+                <div class="movie-meta-row"><span class="meta-chip lang">Tamil</span><span class="meta-chip">IMAX</span><span class="meta-chip">2h 45m</span><span class="meta-chip">Sci-Fi</span></div>
+                <div class="movie-avail"><span class="avail-label">61% Booked</span><div class="avail-fill"><div class="avail-bar" style="width:61%;background:var(--green);"></div></div></div>
+            </div>
+        </div>
+        <div class="movie-card reveal reveal-delay-4">
+            <div class="movie-poster" style="background:linear-gradient(135deg,#0f0520,#200840);">
+                <div class="movie-poster-inner">💎</div><div class="poster-overlay"></div>
+                <div class="poster-tag green">4K</div><div class="poster-rating"><i class="fas fa-star"></i> 7.9</div>
+                <a href="/movies" class="poster-quick-book">Book Now</a>
+            </div>
+            <div class="movie-info"><div class="movie-name">KGF Chapter 3</div>
+                <div class="movie-meta-row"><span class="meta-chip lang">Kannada</span><span class="meta-chip">3h 10m</span><span class="meta-chip">Drama</span></div>
+                <div class="movie-avail"><span class="avail-label">44% Booked</span><div class="avail-fill"><div class="avail-bar" style="width:44%;background:var(--red);"></div></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="categories-bg">
+    <div class="sec-header reveal"><div><div class="sec-label"><i class="fas fa-theater-masks"></i> &nbsp;Browse By</div><div class="sec-title">CATEGORIES</div></div></div>
+    <div class="cats-grid">
+        <div class="cat-card reveal reveal-delay-1"><span class="cat-icon">🎬</span><div class="cat-name">Action</div><div class="cat-count">24 movies</div></div>
+        <div class="cat-card reveal reveal-delay-2"><span class="cat-icon">👻</span><div class="cat-name">Horror</div><div class="cat-count">9 movies</div></div>
+        <div class="cat-card reveal reveal-delay-3"><span class="cat-icon">😂</span><div class="cat-name">Comedy</div><div class="cat-count">17 movies</div></div>
+        <div class="cat-card reveal reveal-delay-4"><span class="cat-icon">💘</span><div class="cat-name">Romance</div><div class="cat-count">13 movies</div></div>
+        <div class="cat-card reveal reveal-delay-1"><span class="cat-icon">🚀</span><div class="cat-name">Sci-Fi</div><div class="cat-count">11 movies</div></div>
+        <div class="cat-card reveal reveal-delay-2"><span class="cat-icon">🎭</span><div class="cat-name">Drama</div><div class="cat-count">19 movies</div></div>
+    </div>
+</section>
+
+<section>
+    <div class="sec-header reveal"><div><div class="sec-label"><i class="fas fa-percent"></i> &nbsp;Exclusive Deals</div><div class="sec-title">OFFERS &amp; COUPONS</div></div></div>
+    <div class="offers-row">
+        <div class="offer-card red reveal reveal-delay-1"><div class="offer-badge">Flash Deal</div><div class="offer-title">50% OFF TICKETS</div><div class="offer-desc">Book any weekday show before 12 PM and get flat 50% off. Valid for Standard and Premium seats. T&amp;C apply.</div><div class="offer-code">CINE50</div><div class="offer-icon">🎟</div></div>
+        <div class="offer-card gold reveal reveal-delay-2"><div class="offer-badge">Weekend Special</div><div class="offer-title">FREE POPCORN</div><div class="offer-desc">Get a complimentary Large Popcorn on every IMAX booking this weekend. Limited to first 500 bookings daily.</div><div class="offer-code">IMAX2026</div><div class="offer-icon">🍿</div></div>
+        <div class="offer-card green reveal reveal-delay-3"><div class="offer-badge">New Users</div><div class="offer-title">FIRST SHOW FREE</div><div class="offer-desc">New to CineMax? Your first movie ticket is on us — up to ₹250 cashback on your first booking via UPI.</div><div class="offer-code">FIRSTCINE</div><div class="offer-icon">🎬</div></div>
+    </div>
+</section>
+
+
+<section class="categories-bg">
+    <div class="sec-header reveal">
+        <div><div class="sec-label"><i class="fas fa-clock"></i> &nbsp;Coming Soon</div><div class="sec-title">RELEASING SOON</div></div>
+        <span class="sec-link" onclick="P('comingsoon')">View all upcoming <i class="fas fa-arrow-right"></i></span>
+    </div>
+    <div class="coming-row">
+        <div class="coming-card reveal reveal-delay-1"><div class="coming-poster" style="background:linear-gradient(135deg,#0f0a05,#3a2010);"><span style="font-size:62px;position:relative;z-index:1;">⚔️</span><div class="coming-overlay"></div><div class="coming-countdown"><i class="fas fa-clock"></i> 6 days to go</div></div><div class="coming-info"><div class="coming-name">Devara Part 2</div><div class="coming-date"><i class="fas fa-calendar" style="color:var(--red);margin-right:5px;"></i> 14 Mar 2026 · Action / Thriller</div><div class="coming-remind"><i class="fas fa-bell"></i> Set Reminder</div></div></div>
+        <div class="coming-card reveal reveal-delay-2"><div class="coming-poster" style="background:linear-gradient(135deg,#050f1a,#102040);"><span style="font-size:62px;position:relative;z-index:1;">🦁</span><div class="coming-overlay"></div><div class="coming-countdown"><i class="fas fa-clock"></i> 13 days to go</div></div><div class="coming-info"><div class="coming-name">Singham Returns 2</div><div class="coming-date"><i class="fas fa-calendar" style="color:var(--red);margin-right:5px;"></i> 21 Mar 2026 · Action</div><div class="coming-remind"><i class="fas fa-bell"></i> Set Reminder</div></div></div>
+        <div class="coming-card reveal reveal-delay-3"><div class="coming-poster" style="background:linear-gradient(135deg,#0a0520,#200a40);"><span style="font-size:62px;position:relative;z-index:1;">✨</span><div class="coming-overlay"></div><div class="coming-countdown"><i class="fas fa-clock"></i> 20 days to go</div></div><div class="coming-info"><div class="coming-name">Brahmastra 2</div><div class="coming-date"><i class="fas fa-calendar" style="color:var(--red);margin-right:5px;"></i> 28 Mar 2026 · Fantasy</div><div class="coming-remind"><i class="fas fa-bell"></i> Set Reminder</div></div></div>
+        <div class="coming-card reveal reveal-delay-4"><div class="coming-poster" style="background:linear-gradient(135deg,#050a05,#0a2010);"><span style="font-size:62px;position:relative;z-index:1;">🥊</span><div class="coming-overlay"></div><div class="coming-countdown"><i class="fas fa-clock"></i> 27 days to go</div></div><div class="coming-info"><div class="coming-name">Bhaag Milkha 2</div><div class="coming-date"><i class="fas fa-calendar" style="color:var(--red);margin-right:5px;"></i> 04 Apr 2026 · Drama</div><div class="coming-remind"><i class="fas fa-bell"></i> Set Reminder</div></div></div>
+    </div>
+</section>
+
+
+<section class="exp-bg">
+    <div class="exp-grid">
+        <div class="exp-left reveal">
+            <div class="sec-label"><i class="fas fa-award"></i> &nbsp;Why Choose Us</div>
+            <div class="sec-title">THE CINEMA<br>EXPERIENCE</div>
+            <p>From ultra-smooth booking to luxury recliner seats — every detail is designed to make your movie night unforgettable. Join 2 million+ happy moviegoers today.</p>
+            <div class="exp-features">
+                <div class="feat-item"><div class="feat-icon red"><i class="fas fa-bolt" style="color:var(--red);"></i></div><div class="feat-text"><strong>Instant Booking Confirmation</strong><span>Tickets confirmed in under 10 seconds with e-ticket delivery</span></div></div>
+                <div class="feat-item"><div class="feat-icon gold"><i class="fas fa-chair" style="color:var(--gold);"></i></div><div class="feat-text"><strong>Choose Your Perfect Seat</strong><span>Interactive seat maps — Recliner, Premium, Couple, IMAX &amp; 4DX</span></div></div>
+                <div class="feat-item"><div class="feat-icon green"><i class="fas fa-shield-alt" style="color:var(--green);"></i></div><div class="feat-text"><strong>100% Secure Payments</strong><span>UPI, Cards, Wallets — all secured with 256-bit encryption</span></div></div>
+                <div class="feat-item"><div class="feat-icon purple"><i class="fas fa-undo" style="color:#7b2fff;"></i></div><div class="feat-text"><strong>Hassle-Free Cancellation</strong><span>Cancel up to 2 hours before the show — instant refund to source</span></div></div>
+            </div>
+        </div>
+        <div class="reviews-col reveal reveal-delay-2">
+            <div class="review-card"><div class="review-top"><div class="reviewer-av" style="background:linear-gradient(135deg,#e63946,#7b2fff);">R</div><div><div class="reviewer-name">Riya Sharma</div><div class="reviewer-city">Mumbai, Maharashtra</div></div><div class="review-stars">★★★★★</div></div><div class="review-text">"Booked 4 IMAX seats in under a minute! The seat selection is so intuitive. Got a free popcorn voucher too. Best movie ticketing app I've used."</div><div class="review-movie"><i class="fas fa-film"></i> Watched: Kalki 2898-AD</div></div>
+            <div class="review-card"><div class="review-top"><div class="reviewer-av" style="background:linear-gradient(135deg,#2ec4b6,#0a6e68);">K</div><div><div class="reviewer-name">Karan Mehta</div><div class="reviewer-city">Delhi, NCR</div></div><div class="review-stars">★★★★★</div></div><div class="review-text">"The cancellation was completely stress-free — got refund in 20 minutes. CineMax has genuinely nailed the entire experience end to end."</div><div class="review-movie"><i class="fas fa-film"></i> Watched: Stree 3</div></div>
+            <div class="review-card"><div class="review-top"><div class="reviewer-av" style="background:linear-gradient(135deg,#ffb703,#c87700);">P</div><div><div class="reviewer-name">Priya Nair</div><div class="reviewer-city">Bengaluru, Karnataka</div></div><div class="review-stars">★★★★☆</div></div><div class="review-text">"Loved the couple seat option and the ability to pre-order food. Saved 40 minutes of queue time at the theatre. Total game changer!"</div><div class="review-movie"><i class="fas fa-film"></i> Watched: Pushpa 3</div></div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="sec-header reveal"><div><div class="sec-label"><i class="fas fa-map-marker-alt"></i> &nbsp;We're Everywhere</div><div class="sec-title">SELECT YOUR CITY</div></div></div>
+    <div class="cities-grid">
+        <div class="city-card reveal reveal-delay-1" onclick="setCity('Mumbai')"><span class="city-emoji">🌆</span><div class="city-name">Mumbai</div><div class="city-screens">218 screens</div></div>
+        <div class="city-card reveal reveal-delay-2" onclick="setCity('Delhi NCR')"><span class="city-emoji">🏛️</span><div class="city-name">Delhi NCR</div><div class="city-screens">194 screens</div></div>
+        <div class="city-card reveal reveal-delay-3" onclick="setCity('Bengaluru')"><span class="city-emoji">🌿</span><div class="city-name">Bengaluru</div><div class="city-screens">162 screens</div></div>
+        <div class="city-card reveal reveal-delay-4" onclick="setCity('Hyderabad')"><span class="city-emoji">🕌</span><div class="city-name">Hyderabad</div><div class="city-screens">148 screens</div></div>
+        <div class="city-card reveal reveal-delay-1" onclick="setCity('Chennai')"><span class="city-emoji">🎨</span><div class="city-name">Chennai</div><div class="city-screens">130 screens</div></div>
+        <div class="city-card reveal reveal-delay-2" onclick="setCity('Pune')"><span class="city-emoji">⛰️</span><div class="city-name">Pune</div><div class="city-screens">112 screens</div></div>
+        <div class="city-card reveal reveal-delay-3" onclick="setCity('Kolkata')"><span class="city-emoji">🎭</span><div class="city-name">Kolkata</div><div class="city-screens">98 screens</div></div>
+        <div class="city-card reveal reveal-delay-4" onclick="setCity('Ahmedabad')"><span class="city-emoji">🪁</span><div class="city-name">Ahmedabad</div><div class="city-screens">86 screens</div></div>
+        <div class="city-card reveal reveal-delay-1" onclick="setCity('Jaipur')"><span class="city-emoji">🏰</span><div class="city-name">Jaipur</div><div class="city-screens">72 screens</div></div>
+        <div class="city-card reveal reveal-delay-2" onclick="setCity('Kochi')"><span class="city-emoji">🌊</span><div class="city-name">Kochi</div><div class="city-screens">64 screens</div></div>
+        <div class="city-card reveal reveal-delay-3" onclick="setCity('Chandigarh')"><span class="city-emoji">🏙️</span><div class="city-name">Chandigarh</div><div class="city-screens">54 screens</div></div>
+        <div class="city-card reveal reveal-delay-4" onclick="setCity('Bhopal')"><span class="city-emoji">🌺</span><div class="city-name">Bhopal</div><div class="city-screens">48 screens</div></div>
+    </div>
+</section>
+
+
+<footer>
+    <div class="footer-grid">
+        <div class="footer-brand">
+            <span class="logo-name">CINE<span style="color:var(--red);">MAX</span></span>
+            <p>India's premier movie ticketing platform. Book tickets for Bollywood, Hollywood, regional cinema, live events, plays and sports — all in one place.</p>
+            <div class="footer-socials">
+                <a class="social-btn" onclick="toast('Following us on Instagram!')"><i class="fab fa-instagram"></i></a>
+                <a class="social-btn" onclick="toast('Opening Twitter / X...')"><i class="fab fa-twitter"></i></a>
+                <a class="social-btn" onclick="toast('Opening Facebook...')"><i class="fab fa-facebook-f"></i></a>
+                <a class="social-btn" onclick="toast('Opening YouTube channel...')"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>Movies</h4>
+            <ul class="footer-links">
+                <li><a href="/movies">Now Showing</a></li>
+                <li><span onclick="P('comingsoon')">Coming Soon</span></li>
+                <li><span onclick="P('toprated')">Top Rated</span></li>
+                <li><span onclick="P('hollywood')">Hollywood</span></li>
+                <li><span onclick="P('regional')">Regional Cinema</span></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Company</h4>
+            <ul class="footer-links">
+                <li><span onclick="P('about')">About Us</span></li>
+                <li><span onclick="P('careers')">Careers</span></li>
+                <li><span onclick="P('press')">Press &amp; Media</span></li>
+                <li><span onclick="P('blog')">Blog</span></li>
+                <li><span onclick="P('partners')">Partners</span></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Support</h4>
+            <ul class="footer-links">
+                <li><span onclick="P('help')">Help Centre</span></li>
+                <li><span onclick="P('cancellation')">Cancellation Policy</span></li>
+                <li><span onclick="P('privacy')">Privacy Policy</span></li>
+                <li><span onclick="P('terms')">Terms of Use</span></li>
+                <li><a href="/login">Admin Login</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2026 CineMax Technologies Pvt. Ltd. All rights reserved.</span>
+        <div class="app-badges">
+            <div class="app-badge" onclick="toast('Redirecting to Google Play...')"><i class="fab fa-google-play"></i> Google Play</div>
+            <div class="app-badge" onclick="toast('Redirecting to App Store...')"><i class="fab fa-apple"></i> App Store</div>
+        </div>
+    </div>
+</footer>
+
+
+<div class="modal-overlay" id="city-modal" onclick="if(event.target===this)closeCityModal()">
+    <div class="modal-box">
+        <h3><i class="fas fa-map-marker-alt" style="color:var(--red);margin-right:10px;"></i> Select Your City</h3>
+        <div class="city-select-grid">
+            <div class="city-select-btn" onclick="setCity('Mumbai')"><span class="em">🌆</span><span class="nm">Mumbai</span></div>
+            <div class="city-select-btn" onclick="setCity('Delhi NCR')"><span class="em">🏛️</span><span class="nm">Delhi NCR</span></div>
+            <div class="city-select-btn" onclick="setCity('Bengaluru')"><span class="em">🌿</span><span class="nm">Bengaluru</span></div>
+            <div class="city-select-btn" onclick="setCity('Hyderabad')"><span class="em">🕌</span><span class="nm">Hyderabad</span></div>
+            <div class="city-select-btn" onclick="setCity('Chennai')"><span class="em">🎨</span><span class="nm">Chennai</span></div>
+            <div class="city-select-btn" onclick="setCity('Pune')"><span class="em">⛰️</span><span class="nm">Pune</span></div>
+            <div class="city-select-btn" onclick="setCity('Kolkata')"><span class="em">🎭</span><span class="nm">Kolkata</span></div>
+            <div class="city-select-btn" onclick="setCity('Ahmedabad')"><span class="em">🪁</span><span class="nm">Ahmedabad</span></div>
+            <div class="city-select-btn" onclick="setCity('Jaipur')"><span class="em">🏰</span><span class="nm">Jaipur</span></div>
+            <div class="city-select-btn" onclick="setCity('Kochi')"><span class="em">🌊</span><span class="nm">Kochi</span></div>
+            <div class="city-select-btn" onclick="setCity('Chandigarh')"><span class="em">🏙️</span><span class="nm">Chandigarh</span></div>
+            <div class="city-select-btn" onclick="setCity('Bhopal')"><span class="em">🌺</span><span class="nm">Bhopal</span></div>
+            <div class="city-select-btn" onclick="setCity('Lucknow')"><span class="em">🕌</span><span class="nm">Lucknow</span></div>
+            <div class="city-select-btn" onclick="setCity('Surat')"><span class="em">💎</span><span class="nm">Surat</span></div>
+            <div class="city-select-btn" onclick="setCity('Nagpur')"><span class="em">🍊</span><span class="nm">Nagpur</span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+function c(icon,name,meta,desc,tagCls,price){
+  return `<div class="pcard" onclick="toast('Loading ${name}...')">
+    <div class="pcard-top">
+      <div class="pcard-icon" style="background:rgba(255,255,255,.05);">${icon}</div>
+      <div><div class="pcard-name">${name}</div><div class="pcard-meta">${meta}</div></div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">${desc}</div>
+    <div class="pcard-foot"><span class="ptag ${tagCls}">${price}</span><i class="fas fa-chevron-right" style="color:var(--dim);font-size:11px;"></i></div>
+  </div>`;
+}
+
+const panels = {
+
+events:{title:'🎪 Events in Mumbai',html:`
+  <div class="pstats">
+    <div class="pstat"><div class="v">84<span>+</span></div><div class="l">Live Events</div></div>
+    <div class="pstat"><div class="v">12<span>K</span></div><div class="l">Seats Available</div></div>
+    <div class="pstat"><div class="v">18<span>+</span></div><div class="l">Venues</div></div>
+  </div>
+  <div class="plabel">🔥 This Weekend — Don't Miss</div>
+  ${c('🎸','Arijit Singh Live — Mumbai Dome','Concert · DY Patil Stadium · 14 Mar, 7 PM','Sold out in 72 hrs last year — book before Tuesday midnight.','r','₹ 1,499 onwards')}
+  ${c('🥁','NH7 Weekender 2026','Music Festival · Mahalaxmi Racecourse · 15–16 Mar','2 days · 40+ artists · 4 stages · Camping passes available.','g','₹ 2,999 onwards')}
+  ${c('😂','Amazon Great Indian Laughter Challenge','Stand-up · NCPA Tata Theatre · 16 Mar, 7:30 PM','Gates open 6:30 PM · 90-min show · No latecomers.','t','₹ 599 onwards')}
+  ${c('🎤','Diljit Dosanjh — Dil-Luminati Tour','Stadium Concert · DY Patil · 22 Mar, 8 PM','Special Gold & Platinum VIP packages with meet & greet.','p','₹ 999 onwards')}
+  <div class="plabel" style="margin-top:20px;">🏟️ Popular Venues This Month</div>
+  <div class="pgrid2">
+    <div class="pmini" onclick="toast('Loading DY Patil events...')"><span class="em">🏟️</span><div class="nm">DY Patil Stadium</div><div class="ct">6 events this month</div></div>
+    <div class="pmini" onclick="toast('Loading NCPA events...')"><span class="em">🎭</span><div class="nm">NCPA Mumbai</div><div class="ct">14 events this month</div></div>
+    <div class="pmini" onclick="toast('Loading Dome events...')"><span class="em">🎪</span><div class="nm">Dome NSCI</div><div class="ct">9 events this month</div></div>
+    <div class="pmini" onclick="toast('Loading Worli events...')"><span class="em">🌊</span><div class="nm">Worli Sea Face</div><div class="ct">3 outdoor events</div></div>
+  </div>
+  <button class="pbtn" onclick="toast('Loading full events calendar...')"><i class="fas fa-calendar-alt"></i> Browse All Events</button>
+`},
+
+plays:{title:'🎭 Plays & Theatre',html:`
+  <div class="pstats">
+    <div class="pstat"><div class="v">32<span>+</span></div><div class="l">Shows</div></div>
+    <div class="pstat"><div class="v">8</div><div class="l">Venues</div></div>
+    <div class="pstat"><div class="v">4.8<span>★</span></div><div class="l">Avg Rating</div></div>
+  </div>
+  <div class="plabel">Now Playing in Mumbai</div>
+  ${c('🎭','Mughal-E-Azam — The Musical','NCPA, Jamshed Bhabha Theatre · Fri–Sun','India\'s most acclaimed stage musical. Running for the 12th consecutive year.','r','₹ 800 onwards')}
+  ${c('😂','Paresh Rawal: The Comeback Show','Prithvi Theatre · 13 Mar, 7:30 PM','90-min comedy special. Limited to 200 seats — only 34 left.','g','₹ 500 onwards')}
+  ${c('🎪','Hamlet — Shakespeare in Hindi','Tata Theatre · 14–15 Mar','National Theatre India production with a cast of 28. Running time: 2h 40m.','t','₹ 350 onwards')}
+  ${c('🌹','Tumhari Amrita — 30th Anniversary','Experimental Theatre · 20 Mar','Naseeruddin Shah & Ratna Pathak Shah. A timeless epistolary love story.','p','₹ 600 onwards')}
+  <div class="plabel" style="margin-top:20px;">Top Venues</div>
+  <div class="pgrid2">
+    <div class="pmini" onclick="toast('Loading NCPA shows...')"><span class="em">🏛️</span><div class="nm">NCPA Mumbai</div><div class="ct">12 shows this week</div></div>
+    <div class="pmini" onclick="toast('Loading Prithvi shows...')"><span class="em">🎪</span><div class="nm">Prithvi Theatre</div><div class="ct">8 shows this week</div></div>
+    <div class="pmini" onclick="toast('Loading Rangsharda shows...')"><span class="em">🎭</span><div class="nm">Rangsharda</div><div class="ct">5 shows this week</div></div>
+    <div class="pmini" onclick="toast('Loading Tata shows...')"><span class="em">🌟</span><div class="nm">Tata Theatre</div><div class="ct">4 shows this week</div></div>
+  </div>
+  <button class="pbtn" onclick="toast('Loading all plays...')"><i class="fas fa-masks-theater"></i> Browse All Plays</button>
+`},
+
+sports:{title:'🏆 Sports',html:`
+  <div class="pstats">
+    <div class="pstat"><div class="v">6<span>+</span></div><div class="l">IPL Matches</div></div>
+    <div class="pstat"><div class="v">2</div><div class="l">ISL Games</div></div>
+    <div class="pstat"><div class="v">1</div><div class="l">PKL Final</div></div>
+  </div>
+  <div class="plabel">🏏 IPL 2026 — Mumbai Fixtures</div>
+  ${c('🏏','MI vs CSK — IPL 2026','Wankhede Stadium · 13 Mar, 7:30 PM · D/N','Super Sunday Clash · First time this season · High demand.','r','₹ 900 onwards')}
+  ${c('🏏','MI vs RR — IPL 2026','Wankhede Stadium · 17 Mar, 3:30 PM · D/N','Home game · Family stand packages with F&B vouchers.','g','₹ 650 onwards')}
+  <div class="plabel" style="margin-top:8px;">⚽ ISL & Other Sports</div>
+  ${c('⚽','Mumbai City FC vs Bengaluru FC','DY Patil · 16 Mar, 5 PM · ISL Semifinal','Knockout match — winner advances to the Grand Final.','t','₹ 400 onwards')}
+  ${c('🤼','Pro Kabaddi League — Season 11 Final','Dome NSCI · 18 Mar, 7 PM','Season Grand Finale — 2 contending teams · Limited seats.','p','₹ 500 onwards')}
+  <div class="plabel" style="margin-top:8px;">🎯 Experience Packages</div>
+  <div class="pgrid2">
+    <div class="pmini" onclick="toast('Checking VIP box availability...')"><span class="em">💺</span><div class="nm">Corporate Boxes</div><div class="ct">IPL · 8–12 seats/box</div></div>
+    <div class="pmini" onclick="toast('Checking family packages...')"><span class="em">👨‍👩‍👧</span><div class="nm">Family Packages</div><div class="ct">4 tickets + F&B deal</div></div>
+    <div class="pmini" onclick="toast('Checking player access...')"><span class="em">🏆</span><div class="nm">Player Meet & Greet</div><div class="ct">Gold package only</div></div>
+    <div class="pmini" onclick="toast('Checking dugout passes...')"><span class="em">📸</span><div class="nm">Dugout Experience</div><div class="ct">Pre-match access</div></div>
+  </div>
+  <button class="pbtn" onclick="toast('Loading full sports schedule...')"><i class="fas fa-trophy"></i> Browse All Sports Events</button>
+`},
+
+activities:{title:'🎯 Activities & Experiences',html:`
+  <div class="plabel">Trending This Weekend Near You</div>
+  ${c('🎨','Abstract Pouring Art Workshop','InkStudio, Bandra West · Sat 10 AM–1 PM','All materials provided. Beginner-friendly. Certificate of completion.','g','₹ 1,200 / person')}
+  ${c('🧗','Rock Climbing & Rappelling Day','Aamby Valley · Sun 7 AM–4 PM','Transport + lunch + safety gear included. Age 14+ only.','t','₹ 2,800 / person')}
+  ${c('🧘','Himalayan Sound Bath & Meditation','Versova Beach · Sat 6–8 AM','Tibetan singing bowls session at sunrise. Group of 20 max.','p','₹ 650 / person')}
+  ${c('🍳','Masterclass: Coastal Konkani Cuisine','Khar Social Kitchen · Sun 11 AM–3 PM','4-course meal you cook yourself. Wine pairing add-on available.','r','₹ 1,800 / person')}
+  <div class="plabel" style="margin-top:20px;">Browse by Category</div>
+  <div class="pgrid2">
+    <div class="pmini" onclick="toast('Loading fitness activities...')"><span class="em">🏋️</span><div class="nm">Fitness & Yoga</div><div class="ct">214 experiences</div></div>
+    <div class="pmini" onclick="toast('Loading art workshops...')"><span class="em">🎨</span><div class="nm">Art Workshops</div><div class="ct">87 workshops</div></div>
+    <div class="pmini" onclick="toast('Loading adventure activities...')"><span class="em">🧗</span><div class="nm">Adventure Sports</div><div class="ct">29 venues</div></div>
+    <div class="pmini" onclick="toast('Loading cooking classes...')"><span class="em">🍳</span><div class="nm">Cooking Classes</div><div class="ct">63 classes</div></div>
+    <div class="pmini" onclick="toast('Loading wellness retreats...')"><span class="em">🧘</span><div class="nm">Wellness Retreats</div><div class="ct">42 experiences</div></div>
+    <div class="pmini" onclick="toast('Loading gaming zones...')"><span class="em">🎮</span><div class="nm">Gaming Zones</div><div class="ct">51 venues</div></div>
+  </div>
+  <button class="pbtn" onclick="toast('Loading all activities...')"><i class="fas fa-running"></i> Explore All Activities</button>
+`},
+
+fnb:{title:'🍿 Food & Beverages',html:`
+  <div style="background:rgba(255,183,3,.08);border:1px solid rgba(255,183,3,.2);border-radius:12px;padding:14px 16px;margin-bottom:20px;font-size:13px;color:var(--muted);line-height:1.6;">
+    <span style="color:var(--gold);font-weight:700;"><i class="fas fa-bolt"></i> Pre-order &amp; Save 20%</span><br>
+    Order before your show starts — your combo is waiting at your seat. Zero queue, 20% cheaper than counter pricing.
+  </div>
+  <div class="plabel">Bestsellers</div>
+  ${c('🍿','Large Popcorn Combo (Salted / Caramel)','Ready at your seat · No queue · Served fresh','Our all-time bestseller. Add caramel drizzle for ₹20 extra.','g','₹ 280')}
+  ${c('🥤','Pepsi Large + Nachos with Dip','Cold & crispy · Choice of Salsa or Cheese dip','Best paired with action films. Nachos restocked every 20 mins.','r','₹ 220')}
+  ${c('🍕','Margherita Pizza Slice × 2','Hot oven-fresh slices · Available 30 min before show','Wood-fired base. Pair with garlic dip for ₹30 extra.','t','₹ 340')}
+  ${c('☕','Cappuccino + Chocolate Brownie','Artisan coffee + warm fudge brownie','Perfect for morning shows. Oat milk available on request.','p','₹ 190')}
+  <div class="pdiv"></div>
+  <div class="plabel">🎉 Blockbuster Combo Deal</div>
+  <div class="pcard" style="border-color:rgba(255,183,3,.35);background:rgba(255,183,3,.05);">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+      <span style="font-size:34px;">🎉</span>
+      <div><div style="font-weight:700;font-size:14px;margin-bottom:3px;">BLOCKBUSTER COMBO</div><div style="font-size:12px;color:var(--muted);">2 Large Popcorns + 2 Cold Drinks + Nachos + Dip</div></div>
+      <div style="margin-left:auto;font-family:var(--fm);color:var(--gold);font-size:17px;font-weight:700;">₹ 599</div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);">Save ₹ 181 vs counter price · Valid on bookings of 2+ tickets · Available at all partner theatres.</div>
+  </div>
+  <button class="pbtn" onclick="toast('F&B items added! Confirm at checkout.')"><i class="fas fa-utensils"></i> Add to My Booking</button>
+`},
+
+signin:{title:'👤 Sign In to CineMax',html:`
+  <div style="text-align:center;margin-bottom:26px;">
+    <div style="width:68px;height:68px;background:rgba(230,57,70,.1);border:1px solid rgba(230,57,70,.25);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:28px;">🎬</div>
+    <div style="font-size:15px;color:var(--muted);line-height:1.7;">Access your bookings, saved movies,<br>exclusive member offers and loyalty points.</div>
+  </div>
+  <div class="pfld"><label>Mobile Number or Email</label><input type="text" placeholder="+91 98765 XXXXX or user@email.com"/></div>
+  <div class="pfld"><label>Password</label><input type="password" placeholder="Enter your password"/></div>
+  <div style="display:flex;justify-content:flex-end;margin:-6px 0 16px;"><span style="font-size:12px;color:var(--red);cursor:pointer;" onclick="toast('OTP sent to your registered mobile!')">Forgot password?</span></div>
+  <button class="pbtn" onclick="toast('Signing you in...')"><i class="fas fa-sign-in-alt"></i> Continue</button>
+  <div style="text-align:center;margin:18px 0 14px;display:flex;align-items:center;gap:10px;">
+    <div style="flex:1;height:1px;background:var(--border);"></div>
+    <span style="font-size:12px;color:var(--muted);">or continue with</span>
+    <div style="flex:1;height:1px;background:var(--border);"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">
+    <button class="pbtn out" onclick="toast('Redirecting to Google...')"><i class="fab fa-google" style="color:#ea4335;"></i> Google</button>
+    <button class="pbtn out" onclick="toast('Redirecting to Facebook...')"><i class="fab fa-facebook-f" style="color:#1877f2;"></i> Facebook</button>
+  </div>
+  <div class="pdiv"></div>
+  <div style="text-align:center;font-size:13px;color:var(--muted);">New to CineMax? <span style="color:var(--red);cursor:pointer;font-weight:600;" onclick="toast('Opening registration...')">Create a free account</span></div>
+  <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--muted);">
+    <i class="fas fa-shield-alt" style="color:var(--green);margin-right:5px;"></i>Your data is 256-bit encrypted & never sold.
+  </div>
+`},
+
+comingsoon:{title:'🕐 Releasing Soon',html:`
+  <div class="plabel">This Month</div>
+  ${c('⚔️','Devara Part 2','NTR Jr · 14 Mar 2026 · Action/Thriller · Telugu','Advance booking open. Directed by Koratala Siva.','r','₹ 250 onwards')}
+  ${c('🦁','Singham Returns 2','Ajay Devgn · 21 Mar 2026 · Action · Hindi','Special premiere shows on 20 Mar at 9 PM. IMAX-first.','g','₹ 200 onwards')}
+  ${c('✨','Brahmastra 2: Dev','Ranbir Kapoor · 28 Mar 2026 · Fantasy · Hindi','500-screen IMAX release. 6-year production journey.','p','₹ 300 onwards')}
+  <div class="plabel" style="margin-top:20px;">April & Beyond</div>
+  ${c('🥊','Bhaag Milkha Bhaag 2','Farhan Akhtar · 4 Apr 2026 · Biography','Based on Milkha Singh\'s untold Olympic chapter.','t','₹ 180 onwards')}
+  ${c('🐅','Tiger 4','Salman Khan · 18 Apr 2026 · Action · Eid','Shot across 14 countries. Expected biggest Eid opener.','g','₹ 350 onwards')}
+  ${c('🌙','Article 370: The Aftermath','Yami Gautam · 25 Apr 2026 · Thriller','Direct sequel. Releasing same weekend globally.','r','₹ 220 onwards')}
+  <button class="pbtn" style="margin-top:8px;" onclick="toast('Loading full release calendar...')"><i class="fas fa-calendar-alt"></i> Full Release Calendar</button>
+`},
+
+toprated:{title:'⭐ Top Rated',html:`
+  <div class="plabel">All-Time Highest Rated on CineMax</div>
+  ${c('🔥','Kalki 2898-AD','⭐ 9.1 · 1.2M reviews · Sci-Fi · Hindi','Highest-rated Indian film of 2026. Still running strong at 92% occupancy.','r','₹ 250 onwards')}
+  ${c('👻','Stree 3','⭐ 8.8 · 890K reviews · Horror-Comedy · Hindi','3rd highest opener in Bollywood history. 4DX experience unmissable.','p','₹ 200 onwards')}
+  ${c('🌿','Pushpa 3','⭐ 8.5 · 740K reviews · Action · Telugu','Worldwide box office: ₹1,400 crore+. Allu Arjun at his career best.','g','₹ 220 onwards')}
+  ${c('🤖','Robot 3.0','⭐ 8.2 · 620K reviews · Sci-Fi · Tamil','Rajinikanth + Shankar reunion. Most advanced VFX in Indian cinema.','t','₹ 300 onwards')}
+  ${c('💎','KGF Chapter 3','⭐ 7.9 · 510K reviews · Drama · Kannada','The Rocky saga concludes. IMAX & 4K formats available.','r','₹ 180 onwards')}
+  <button class="pbtn" onclick="toast('Loading full top-rated chart...')"><i class="fas fa-star"></i> View Full Rankings</button>
+`},
+
+hollywood:{title:'🎬 Hollywood',html:`
+  <div class="plabel">Now Showing — English & Dubbed</div>
+  ${c('🕷️','Spider-Man: Beyond the Web','Marvel · 2h 30m · English / Hindi / Tamil','Multiverse storyline continues. Tom Holland & Tobey Maguire both feature.','r','₹ 350 onwards')}
+  ${c('🤖','Transformers: Rise Again','Paramount · 2h 18m · English / Hindi','Directed by Gareth Edwards. IMAX & Dolby Vision available.','g','₹ 300 onwards')}
+  ${c('🧙','Wicked: Part 2','Universal · 2h 45m · English only','BAFTA Best Film winner. Ariana Grande & Cynthia Erivo reprise roles.','p','₹ 280 onwards')}
+  ${c('🦈','Jaws: Legacy','Universal · 1h 58m · English / Hindi','50 years of terror reimagined. Shot in 12K underwater cameras.','t','₹ 220 onwards')}
+  <div class="plabel" style="margin-top:20px;">Available Formats</div>
+  <div class="pgrid2">
+    <div class="pmini" onclick="toast('Finding IMAX screens...')"><span class="em">📺</span><div class="nm">IMAX</div><div class="ct">4 screens · Mumbai</div></div>
+    <div class="pmini" onclick="toast('Finding 4DX screens...')"><span class="em">🌀</span><div class="nm">4DX</div><div class="ct">2 screens · Mumbai</div></div>
+    <div class="pmini" onclick="toast('Finding Dolby screens...')"><span class="em">🔊</span><div class="nm">Dolby Atmos</div><div class="ct">8 screens · Mumbai</div></div>
+    <div class="pmini" onclick="toast('Finding 4K screens...')"><span class="em">🖥️</span><div class="nm">4K Standard</div><div class="ct">18 screens · Mumbai</div></div>
+  </div>
+  <button class="pbtn" onclick="toast('Loading Hollywood listings...')"><i class="fas fa-globe"></i> Browse All Hollywood</button>
+`},
+
+regional:{title:'🗺️ Regional Cinema',html:`
+  <div class="plabel">Browse by Language</div>
+  <div class="pgrid2">
+    <div class="pmini" onclick="toast('Loading Telugu movies...')"><span class="em">🌿</span><div class="nm">Telugu</div><div class="ct">38 movies running</div></div>
+    <div class="pmini" onclick="toast('Loading Tamil movies...')"><span class="em">🎨</span><div class="nm">Tamil</div><div class="ct">29 movies running</div></div>
+    <div class="pmini" onclick="toast('Loading Kannada movies...')"><span class="em">💎</span><div class="nm">Kannada</div><div class="ct">16 movies running</div></div>
+    <div class="pmini" onclick="toast('Loading Malayalam movies...')"><span class="em">🌊</span><div class="nm">Malayalam</div><div class="ct">22 movies running</div></div>
+    <div class="pmini" onclick="toast('Loading Punjabi movies...')"><span class="em">🌾</span><div class="nm">Punjabi</div><div class="ct">11 movies running</div></div>
+    <div class="pmini" onclick="toast('Loading Bengali movies...')"><span class="em">🎭</span><div class="nm">Bengali</div><div class="ct">14 movies running</div></div>
+  </div>
+  <div class="plabel" style="margin-top:4px;">Top Regional Picks Right Now</div>
+  ${c('🌿','Pushpa 3 (Telugu)','Allu Arjun · 3h 20m · Action · ⭐ 8.5','₹ 1,400 crore worldwide gross. Subtitles in 8 languages.','g','₹ 220 onwards')}
+  ${c('🎨','Vettaiyan (Tamil)','Rajinikanth · 2h 47m · Action-Drama · ⭐ 8.1','Critically acclaimed 2026 release. National Award nominated.','r','₹ 200 onwards')}
+  ${c('🌊','Aadujeevitham 2 (Malayalam)','Prithviraj · 2h 38m · Survival Drama · ⭐ 8.3','Sequel to the 2024 Oscar entry. Shot over 18 months in 3 continents.','t','₹ 180 onwards')}
+  <button class="pbtn" onclick="toast('Loading all regional listings...')"><i class="fas fa-map-marked-alt"></i> Browse All Regional Cinema</button>
+`},
+
+about:{title:'ℹ️ About CineMax',html:`
+  <div style="text-align:center;margin-bottom:26px;">
+    <div style="font-family:var(--fn);font-size:52px;letter-spacing:4px;margin-bottom:6px;">CINE<span style="color:var(--red);">MAX</span></div>
+    <div style="font-size:13px;color:var(--muted);">India's Most-Loved Movie Ticketing Platform · Est. 2017</div>
+  </div>
+  <div class="pstats">
+    <div class="pstat"><div class="v">2<span>M+</span></div><div class="l">Monthly Users</div></div>
+    <div class="pstat"><div class="v">80<span>K+</span></div><div class="l">Daily Bookings</div></div>
+    <div class="pstat"><div class="v">8<span>yrs</span></div><div class="l">In Business</div></div>
+  </div>
+  <div class="plabel">Our Story</div>
+  <div class="pcard" style="cursor:default;">
+    <div style="font-size:13px;color:var(--muted);line-height:1.85;">CineMax was founded in 2017 by Arjun Malhotra and Sneha Iyer — two IIT Bombay graduates who were fed up with outdated ticketing systems and unnecessary queues. Starting with just 3 partner theatres in Andheri, we now process over 80,000 bookings every single day across 80+ Indian cities.</div>
+  </div>
+  <div class="plabel" style="margin-top:16px;">Our Mission</div>
+  <div class="pcard" style="cursor:default;">
+    <div style="font-size:13px;color:var(--muted);line-height:1.85;">To remove every moment of friction between the audience and the experience they love. From the first search to the last credit roll — every touchpoint is obsessively engineered for delight. Cinema is magic; booking tickets shouldn't feel like work.</div>
+  </div>
+  <div class="plabel" style="margin-top:16px;">Investors & Backers</div>
+  <div class="pgrid2">
+    <div class="pmini"><span class="em">📈</span><div class="nm">Sequoia India</div><div class="ct">Series B · 2021</div></div>
+    <div class="pmini"><span class="em">💼</span><div class="nm">Tiger Global</div><div class="ct">Series C · 2023</div></div>
+    <div class="pmini"><span class="em">🌐</span><div class="nm">Google Ventures</div><div class="ct">Strategic · 2024</div></div>
+    <div class="pmini"><span class="em">🏦</span><div class="nm">SoftBank Vision</div><div class="ct">Series D · 2025</div></div>
+  </div>
+`},
+
+careers:{title:'💼 Careers at CineMax',html:`
+  <div style="background:rgba(46,196,182,.08);border:1px solid rgba(46,196,182,.2);border-radius:12px;padding:14px 16px;margin-bottom:20px;font-size:13px;color:var(--muted);line-height:1.6;">
+    <span style="color:var(--green);font-weight:700;"><i class="fas fa-star"></i> Glassdoor: 4.6 / 5 · #3 Best Startup to Work At — 2025</span>
+  </div>
+  <div class="pstats">
+    <div class="pstat"><div class="v">42<span>+</span></div><div class="l">Open Roles</div></div>
+    <div class="pstat"><div class="v">6</div><div class="l">Offices</div></div>
+    <div class="pstat"><div class="v">340<span>+</span></div><div class="l">Employees</div></div>
+  </div>
+  <div class="plabel">Open Positions</div>
+  <div class="pjob" onclick="toast('Opening application for Senior PM...')"><div class="pjob-title">Senior Product Manager — Consumer App</div><div class="pjob-tags"><span class="ptag t">Remote / Mumbai</span><span class="ptag g">5–8 yrs</span><span class="ptag r">₹ 40–55 LPA</span></div></div>
+  <div class="pjob" onclick="toast('Opening application for FS Engineer...')"><div class="pjob-title">Full-Stack Engineer (React + Spring Boot)</div><div class="pjob-tags"><span class="ptag t">Bengaluru</span><span class="ptag g">3–6 yrs</span><span class="ptag r">₹ 28–42 LPA</span></div></div>
+  <div class="pjob" onclick="toast('Opening application for UX Designer...')"><div class="pjob-title">Senior UX Designer — Mobile & Web</div><div class="pjob-tags"><span class="ptag t">Mumbai / Remote</span><span class="ptag g">2–4 yrs</span><span class="ptag r">₹ 18–28 LPA</span></div></div>
+  <div class="pjob" onclick="toast('Opening application for Data Scientist...')"><div class="pjob-title">Data Scientist — Personalisation & Recs</div><div class="pjob-tags"><span class="ptag t">Hyderabad</span><span class="ptag g">3–5 yrs</span><span class="ptag r">₹ 22–35 LPA</span></div></div>
+  <div class="pjob" onclick="toast('Opening application for City Marketing...')"><div class="pjob-title">City Marketing Manager — Delhi NCR</div><div class="pjob-tags"><span class="ptag t">Delhi NCR</span><span class="ptag g">2–4 yrs</span><span class="ptag r">₹ 12–18 LPA</span></div></div>
+  <button class="pbtn" onclick="toast('Loading careers portal...')"><i class="fas fa-briefcase"></i> View All 42 Open Roles</button>
+`},
+
+press:{title:'📰 Press & Media',html:`
+  <div class="plabel">Latest Coverage</div>
+  <div class="pnews"><div class="pnews-dot" style="background:rgba(230,57,70,.12);color:var(--red);"><i class="fas fa-newspaper"></i></div><div><div class="pnews-title">CineMax crosses 2 million monthly active users — fastest Indian ticketing platform to reach the milestone</div><div class="pnews-time">Economic Times · 4 Mar 2026</div></div></div>
+  <div class="pnews"><div class="pnews-dot" style="background:rgba(255,183,3,.12);color:var(--gold);"><i class="fas fa-trophy"></i></div><div><div class="pnews-title">Named "Best Consumer App 2026" at the 14th India Technology Awards ceremony in Bengaluru</div><div class="pnews-time">TechCrunch India · 28 Feb 2026</div></div></div>
+  <div class="pnews"><div class="pnews-dot" style="background:rgba(46,196,182,.12);color:var(--green);"><i class="fas fa-handshake"></i></div><div><div class="pnews-title">CineMax &amp; Netflix announce exclusive advance screening partnership for Indian originals</div><div class="pnews-time">Mint · 18 Feb 2026</div></div></div>
+  <div class="pnews"><div class="pnews-dot" style="background:rgba(123,47,255,.12);color:var(--purple);"><i class="fas fa-chart-line"></i></div><div><div class="pnews-title">Series D funding round of ₹ 600 crore closed — SoftBank Vision Fund leads, valuation hits $1.2B</div><div class="pnews-time">Business Standard · 2 Jan 2026</div></div></div>
+  <div class="pnews"><div class="pnews-dot" style="background:rgba(230,57,70,.12);color:var(--red);"><i class="fas fa-globe"></i></div><div><div class="pnews-title">International expansion: CineMax announces launch in UAE, Singapore and Malaysia in Q2 2026</div><div class="pnews-time">Financial Express · 15 Dec 2025</div></div></div>
+  <div class="pdiv"></div>
+  <div class="plabel">Media Contact</div>
+  <div class="pcard" style="cursor:default;">
+    <div style="font-size:13px;color:var(--muted);line-height:1.85;">For interviews, press kits, and embargoed announcements:<br>
+    <span style="color:var(--white);font-weight:600;">press@cinemax.in</span><br>
+    <span style="color:var(--white);font-weight:600;">+91 98765 00000</span> (Mon–Fri, 9 AM–6 PM IST)</div>
+  </div>
+  <button class="pbtn" onclick="toast('Downloading press kit ZIP...')"><i class="fas fa-download"></i> Download Press Kit</button>
+`},
+
+blog:{title:'✍️ CineMax Blog',html:`
+  <div class="plabel">Editor's Picks</div>
+  <div class="pcard" onclick="toast('Opening article...')">
+    <div style="display:flex;gap:12px;align-items:flex-start;">
+      <span style="font-size:30px;">🎬</span>
+      <div><div style="font-size:14px;font-weight:700;margin-bottom:5px;line-height:1.4;">The Rise of Regional Cinema: How South India Rewrote Bollywood's Rulebook</div><div style="font-size:12px;color:var(--muted);">8 min read · Film Industry · 6 Mar 2026</div></div>
+    </div>
+  </div>
+  <div class="pcard" onclick="toast('Opening article...')">
+    <div style="display:flex;gap:12px;align-items:flex-start;">
+      <span style="font-size:30px;">🪑</span>
+      <div><div style="font-size:14px;font-weight:700;margin-bottom:5px;line-height:1.4;">Recliner vs IMAX: Which Seat Is Actually Worth Paying More For?</div><div style="font-size:12px;color:var(--muted);">5 min read · Seat Guide · 2 Mar 2026</div></div>
+    </div>
+  </div>
+  <div class="pcard" onclick="toast('Opening article...')">
+    <div style="display:flex;gap:12px;align-items:flex-start;">
+      <span style="font-size:30px;">🍿</span>
+      <div><div style="font-size:14px;font-weight:700;margin-bottom:5px;line-height:1.4;">Why Pre-ordering Popcorn Will Completely Change Your Movie Night</div><div style="font-size:12px;color:var(--muted);">4 min read · F&amp;B Tips · 27 Feb 2026</div></div>
+    </div>
+  </div>
+  <div class="pcard" onclick="toast('Opening article...')">
+    <div style="display:flex;gap:12px;align-items:flex-start;">
+      <span style="font-size:30px;">📅</span>
+      <div><div style="font-size:14px;font-weight:700;margin-bottom:5px;line-height:1.4;">10 Most Anticipated Bollywood &amp; Hollywood Releases of 2026</div><div style="font-size:12px;color:var(--muted);">7 min read · Preview · 20 Feb 2026</div></div>
+    </div>
+  </div>
+  <div class="pcard" onclick="toast('Opening article...')">
+    <div style="display:flex;gap:12px;align-items:flex-start;">
+      <span style="font-size:30px;">💡</span>
+      <div><div style="font-size:14px;font-weight:700;margin-bottom:5px;line-height:1.4;">7 Hidden CineMax Features Power Users Swear By</div><div style="font-size:12px;color:var(--muted);">3 min read · Product · 14 Feb 2026</div></div>
+    </div>
+  </div>
+  <button class="pbtn" onclick="toast('Loading full blog...')"><i class="fas fa-rss"></i> Read All Articles</button>
+`},
+
+partners:{title:'🤝 Partners',html:`
+  <div class="plabel">Theatre Network</div>
+  <div class="pstats">
+    <div class="pstat"><div class="v">1,<span>200</span></div><div class="l">Screens</div></div>
+    <div class="pstat"><div class="v">340<span>+</span></div><div class="l">Theatres</div></div>
+    <div class="pstat"><div class="v">80<span>+</span></div><div class="l">Cities</div></div>
+  </div>
+  <div class="pgrid2">
+    <div class="pmini"><span class="em">🏟️</span><div class="nm">PVR Cinemas</div><div class="ct">210 screens</div></div>
+    <div class="pmini"><span class="em">🎭</span><div class="nm">INOX Leisure</div><div class="ct">180 screens</div></div>
+    <div class="pmini"><span class="em">🎬</span><div class="nm">Cinepolis India</div><div class="ct">140 screens</div></div>
+    <div class="pmini"><span class="em">🌟</span><div class="nm">Miraj Cinemas</div><div class="ct">90 screens</div></div>
+    <div class="pmini"><span class="em">🎪</span><div class="nm">Carnival Cinemas</div><div class="ct">75 screens</div></div>
+    <div class="pmini"><span class="em">🔵</span><div class="nm">SPI Cinemas</div><div class="ct">60 screens</div></div>
+  </div>
+  <div class="plabel" style="margin-top:4px;">Payment Partners</div>
+  <div class="pgrid2">
+    <div class="pmini"><span class="em">💳</span><div class="nm">Razorpay</div><div class="ct">Primary gateway</div></div>
+    <div class="pmini"><span class="em">📱</span><div class="nm">PhonePe</div><div class="ct">UPI integration</div></div>
+    <div class="pmini"><span class="em">🏦</span><div class="nm">HDFC Bank</div><div class="ct">Co-branded offers</div></div>
+    <div class="pmini"><span class="em">💰</span><div class="nm">Paytm</div><div class="ct">Wallet &amp; UPI</div></div>
+  </div>
+  <div class="plabel" style="margin-top:4px;">Become a Partner</div>
+  <div class="pfld"><label>Theatre / Venue Name</label><input type="text" placeholder="e.g. Regal Cinema, Colaba"/></div>
+  <div class="pfld"><label>Contact Email</label><input type="email" placeholder="partner@theatre.com"/></div>
+  <button class="pbtn" onclick="toast('Partnership enquiry sent! We\'ll be in touch within 48 hours.')"><i class="fas fa-handshake"></i> Submit Partner Enquiry</button>
+`},
+
+help:{title:'🆘 Help Centre',html:`
+  <div class="pfld"><input type="text" placeholder="🔍 Search: refund, cancel, ticket, UPI..."/></div>
+  <div class="plabel">Frequently Asked Questions</div>
+  <div class="pfaq-item"><div class="pfaq-q" onclick="this.parentElement.classList.toggle('open')">How do I cancel my booking? <i class="fas fa-chevron-down"></i></div><div class="pfaq-a">Go to My Bookings → select your booking → tap Cancel. Refunds are instant for UPI & wallets, and 5–7 business days for credit cards. Cancellation must be done at least 2 hours before the show starts.</div></div>
+  <div class="pfaq-item"><div class="pfaq-q" onclick="this.parentElement.classList.toggle('open')">I didn't receive my ticket — what do I do? <i class="fas fa-chevron-down"></i></div><div class="pfaq-a">Tickets are emailed and sent via SMS within 60 seconds of payment confirmation. Check your spam folder first. You can also retrieve your ticket anytime from the My Bookings section in the app or on the website.</div></div>
+  <div class="pfaq-item"><div class="pfaq-q" onclick="this.parentElement.classList.toggle('open')">Can I change my seat after booking? <i class="fas fa-chevron-down"></i></div><div class="pfaq-a">Seat changes are not supported post-booking. To change seats, cancel the existing booking (if within the cancellation window) and rebook with your preferred seats. Availability is not guaranteed.</div></div>
+  <div class="pfaq-item"><div class="pfaq-q" onclick="this.parentElement.classList.toggle('open')">What payment methods are accepted? <i class="fas fa-chevron-down"></i></div><div class="pfaq-a">We accept all UPI apps (GPay, PhonePe, Paytm, BHIM), Credit & Debit Cards (Visa, Mastercard, Amex, RuPay), Net Banking (40+ banks), Amazon Pay, and CineMax Credits. All transactions are 256-bit SSL encrypted.</div></div>
+  <div class="pfaq-item"><div class="pfaq-q" onclick="this.parentElement.classList.toggle('open')">How do coupon codes work? <i class="fas fa-chevron-down"></i></div><div class="pfaq-a">Enter your code on the Payment page before confirming. Discounts are applied instantly. Each coupon has its own terms: minimum cart value, valid seat categories, and expiry date. One coupon per booking.</div></div>
+  <div class="pdiv"></div>
+  <button class="pbtn out" onclick="toast('Opening live chat...')"><i class="fas fa-comment-dots"></i> Chat with Support (Avg. reply: 3 min)</button>
+  <div style="margin-top:10px;text-align:center;font-size:12px;color:var(--muted);">support@cinemax.in &nbsp;·&nbsp; 1800-XXX-XXXX (Toll Free)</div>
+`},
+
+cancellation:{title:'↩️ Cancellation Policy',html:`
+  <div style="background:rgba(46,196,182,.08);border:1px solid rgba(46,196,182,.2);border-radius:12px;padding:14px 16px;margin-bottom:20px;">
+    <div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:5px;"><i class="fas fa-check-circle"></i> Our Promise: Stress-Free Cancellations</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.7;">Cancel any booking up to 2 hours before the show for a full or partial refund — no questions asked, no customer care call needed.</div>
+  </div>
+  <div class="plabel">Refund by Payment Method</div>
+  <div class="pcard" style="cursor:default;">
+    <div class="pcard-top"><div class="pcard-icon" style="background:rgba(46,196,182,.12);color:var(--green);font-size:18px;"><i class="fas fa-bolt"></i></div><div><div class="pcard-name">UPI / Wallets / CineMax Credits</div><div class="pcard-meta">Instant — within 60 seconds of cancellation</div></div></div>
+  </div>
+  <div class="pcard" style="cursor:default;">
+    <div class="pcard-top"><div class="pcard-icon" style="background:rgba(255,183,3,.12);color:var(--gold);font-size:18px;"><i class="fas fa-clock"></i></div><div><div class="pcard-name">Debit Cards / Net Banking</div><div class="pcard-meta">2–3 business days</div></div></div>
+  </div>
+  <div class="pcard" style="cursor:default;">
+    <div class="pcard-top"><div class="pcard-icon" style="background:rgba(230,57,70,.12);color:var(--red);font-size:18px;"><i class="fas fa-credit-card"></i></div><div><div class="pcard-name">Credit Cards (All Banks)</div><div class="pcard-meta">5–7 business days (as per bank processing)</div></div></div>
+  </div>
+  <div class="plabel" style="margin-top:20px;">Cancellation Fee Schedule</div>
+  <div class="pcard" style="cursor:default;">
+    <div class="refund-row"><span>More than 24 hrs before show</span><span style="color:var(--green);font-weight:700;">100% refund</span></div>
+    <div class="refund-row"><span>Between 4–24 hrs before show</span><span style="color:var(--gold);font-weight:700;">85% refund</span></div>
+    <div class="refund-row"><span>Between 2–4 hrs before show</span><span style="color:var(--gold);font-weight:700;">50% refund</span></div>
+    <div class="refund-row"><span>Less than 2 hrs before show</span><span style="color:var(--red);font-weight:700;">Non-refundable</span></div>
+  </div>
+  <div style="font-size:11px;color:var(--muted);margin-top:12px;line-height:1.7;">*Booking & convenience fees (if any) are non-refundable. Promotional ticket purchases may have separate T&amp;C.</div>
+`},
+
+privacy:{title:'🔒 Privacy Policy',html:`
+  <div style="font-size:12px;color:var(--muted);margin-bottom:18px;">Last updated: 1 January 2026 · Applies to all CineMax products and services.</div>
+  <div class="plabel">What We Collect</div>
+  <div class="pcard" style="cursor:default;"><div style="font-size:13px;color:var(--muted);line-height:1.85;">We collect your name, email, mobile number, and masked payment details solely to process bookings, send confirmations, and provide customer support. Location data is collected only when you grant permission to show nearby cinemas.</div></div>
+  <div class="plabel" style="margin-top:16px;">How We Use It</div>
+  <div class="pcard" style="cursor:default;"><div style="font-size:13px;color:var(--muted);line-height:1.85;">Your data personalises your experience (movie recommendations, saved preferences), enables booking confirmations, and — only with your explicit consent — sends promotional offers. You can opt out of marketing comms at any time from account settings.</div></div>
+  <div class="plabel" style="margin-top:16px;">We Never Sell Your Data</div>
+  <div class="pcard" style="cursor:default;"><div style="font-size:13px;color:var(--muted);line-height:1.85;">CineMax does not and will never sell, rent, or broker your personal data to third parties. Data is shared only with our vetted payment partners and the theatre you book at — strictly to fulfil your booking.</div></div>
+  <div class="plabel" style="margin-top:16px;">Your Rights</div>
+  <div class="pcard" style="cursor:default;"><div style="font-size:13px;color:var(--muted);line-height:1.85;">You can access, modify, or permanently delete your account and all associated data at any time. Submit a request to <span style="color:var(--white);">privacy@cinemax.in</span> — we respond within 72 hours. We are compliant with India's Digital Personal Data Protection Act 2023.</div></div>
+  <button class="pbtn" onclick="toast('Downloading full Privacy Policy PDF...')"><i class="fas fa-file-pdf"></i> Download Full Policy</button>
+`},
+
+terms:{title:'📋 Terms of Use',html:`
+  <div style="font-size:12px;color:var(--muted);margin-bottom:18px;">Effective: 1 January 2026 · These terms govern your use of cinemax.in and all CineMax mobile apps.</div>
+  <div class="plabel">Booking Terms</div>
+  <div class="pcard" style="cursor:default;"><div style="font-size:13px;color:var(--muted);line-height:1.85;">All bookings are final once payment is confirmed. Tickets are non-transferable and must be presented (digital or printed) at the venue entrance. CineMax is not responsible for show cancellations initiated by the venue; in such cases, full refunds are processed within 7 business days.</div></div>
+  <div class="plabel" style="margin-top:16px;">Prohibited Conduct</div>
+  <div class="pcard" style="cursor:default;"><div style="font-size:13px;color:var(--muted);line-height:1.85;">Automated bulk-buying via scripts, bots, or third-party tools is strictly prohibited. Accounts found violating this policy will be permanently suspended and reported to the relevant authorities. Reselling tickets above face value is illegal under applicable Indian law.</div></div>
+  <div class="plabel" style="margin-top:16px;">Intellectual Property</div>
+  <div class="pcard" style="cursor:default;"><div style="font-size:13px;color:var(--muted);line-height:1.85;">All content on CineMax — including the logo, UI design, movie listings, reviews and editorial content — is the exclusive property of CineMax Technologies Pvt. Ltd. Reproduction without prior written consent is strictly prohibited.</div></div>
+  <div class="plabel" style="margin-top:16px;">Governing Law & Disputes</div>
+  <div class="pcard" style="cursor:default;"><div style="font-size:13px;color:var(--muted);line-height:1.85;">These terms are governed by Indian law. All disputes are subject to the exclusive jurisdiction of competent courts in Mumbai, Maharashtra. We encourage attempting amicable resolution before formal proceedings.</div></div>
+  <button class="pbtn" onclick="toast('Downloading full Terms PDF...')"><i class="fas fa-file-pdf"></i> Download Full Terms</button>
+`}
+
+};
+
+
+function P(id){
+  const d=panels[id]; if(!d) return;
+  document.getElementById('sp-title').textContent=d.title;
+  document.getElementById('sp-content').innerHTML=d.html;
+  document.getElementById('sp').classList.add('open');
+  document.body.style.overflow='hidden';
+  document.getElementById('sp-body-scroll') && (document.querySelector('.sp-body').scrollTop=0);
+}
+function closePanel(){
+  document.getElementById('sp').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closePanel(); });
+
+
+function openCityModal(){ document.getElementById('city-modal').classList.add('open'); }
+function closeCityModal(){ document.getElementById('city-modal').classList.remove('open'); }
+function setCity(city){
+  document.getElementById('selected-city').textContent=city;
+  document.getElementById('search-city-label').textContent=city;
+  closeCityModal();
+  toast('City set to '+city);
+}
+
+
+let _tt;
+function toast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(_tt);
+  _tt=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);} });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+
+const nav=document.querySelector('nav');
+window.addEventListener('scroll',()=>{ nav.style.boxShadow=window.scrollY>60?'0 4px 30px rgba(0,0,0,.5)':'none'; });
+
+
+document.querySelectorAll('.coming-remind').forEach(b=>{
+  b.addEventListener('click',function(){
+    this.innerHTML='<i class="fas fa-check-circle"></i> Reminder Set!';
+    this.style.color='var(--green)';
+    toast('Reminder set! We\'ll notify you before it releases.');
+  });
+});
+
+
+document.querySelectorAll('.offer-code').forEach(el=>{
+  el.title='Click to copy';
+  el.style.cursor='pointer';
+  el.addEventListener('click',function(){
+    navigator.clipboard?.writeText(this.textContent.trim()).catch(()=>{});
+    toast('Coupon code '+this.textContent.trim()+' copied to clipboard!');
+  });
+});
+
+
+document.querySelectorAll('.cat-card').forEach(c=>{
+  c.addEventListener('click',function(){
+    toast('Loading '+this.querySelector('.cat-name').textContent+' movies...');
+  });
+});
+</script>
+</body>
+</html>

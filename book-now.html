@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<title>Book Ticket | Movie Booking System</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI;
+}
+
+body{
+background:linear-gradient(135deg,#141e30,#243b55);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+.container{
+background:rgba(255,255,255,0.1);
+padding:40px;
+border-radius:15px;
+width:400px;
+backdrop-filter:blur(10px);
+box-shadow:0 8px 30px rgba(0,0,0,0.5);
+}
+
+h2{
+text-align:center;
+margin-bottom:25px;
+}
+
+.movie-name{
+text-align:center;
+margin-bottom:20px;
+font-size:18px;
+color:#ffd700;
+}
+
+.input-group{
+margin-bottom:15px;
+}
+
+label{
+display:block;
+margin-bottom:5px;
+}
+
+input{
+width:100%;
+padding:10px;
+border:none;
+border-radius:6px;
+outline:none;
+}
+
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:8px;
+background:#ff4b2b;
+color:white;
+font-size:16px;
+cursor:pointer;
+margin-top:10px;
+}
+
+button:hover{
+background:#ff2e00;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2><i class="fas fa-ticket-alt"></i> Book Movie Ticket</h2>
+
+<div class="movie-name">
+Movie : <span th:text="${movie.name}"></span>
+</div>
+
+<form th:action="@{/book-ticket}" method="post">
+
+<input type="hidden" name="movieId" th:value="${movie.id}">
+
+<div class="input-group">
+<label>Customer Name</label>
+<input type="text" name="customerName" required>
+</div>
+
+<div class="input-group">
+<label>Seats</label>
+<input type="number" name="seats" required>
+</div>
+
+<div class="input-group">
+<label>Date</label>
+<input type="date" name="date" required>
+</div>
+
+<button type="submit">
+<i class="fas fa-check-circle"></i> Confirm Booking
+</button>
+
+</form>
+
+</div>
+
+</body>
+</html>

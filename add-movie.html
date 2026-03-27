@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>CineMa Admin — Add New Movie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+
+:root {
+  --ink:   #07070e;
+  --ink2:  #0d0d1b;
+  --card:  #14141f;
+  --card2: #1b1b2e;
+  --line:  rgba(255,255,255,0.07);
+  --line2: rgba(255,255,255,0.13);
+  --txt:   #eeeef8;
+  --mute:  #686888;
+  --dim:   #2c2c44;
+  --red:   #e63946;
+  --red2:  #b5181f;
+  --gold:  #ffb703;
+  --jade:  #2ec4b6;
+  --fn: 'Bebas Neue', sans-serif;
+  --fb: 'DM Sans', sans-serif;
+  --fm: 'JetBrains Mono', monospace;
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{font-size:15px;scroll-behavior:smooth;}
+
+body{
+  font-family:var(--fb);
+  background:var(--ink);
+  color:var(--txt);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  overflow-x:hidden;
+}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--ink);}
+::-webkit-scrollbar-thumb{background:var(--red);border-radius:3px;}
+
+/* BG atmosphere */
+.bg-atm{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.bg-atm::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 65% 55% at 12% 18%,rgba(230,57,70,0.13) 0%,transparent 60%),
+    radial-gradient(ellipse 45% 45% at 88% 75%,rgba(123,47,255,0.08) 0%,transparent 55%),
+    radial-gradient(ellipse 35% 35% at 55% 92%,rgba(255,183,3,0.06) 0%,transparent 50%);
+}
+.bg-atm::after{
+  content:'';position:absolute;inset:0;
+  background-image:repeating-linear-gradient(
+    -48deg,transparent,transparent 90px,
+    rgba(255,255,255,0.011) 90px,rgba(255,255,255,0.011) 91px
+  );
+}
+.bg-grain{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");
+  background-size:180px;opacity:0.3;
+}
+.particle{
+  position:fixed;border-radius:50%;pointer-events:none;z-index:0;
+  animation:floatUp linear infinite;opacity:0;
+}
+@keyframes floatUp{
+  0%{transform:translateY(0) scale(1);opacity:0;}
+  8%{opacity:.4;}92%{opacity:.12;}
+  100%{transform:translateY(-100vh) scale(.2);opacity:0;}
+}
+
+/* Navbar */
+nav{
+  position:sticky;top:0;z-index:200;height:58px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;
+  background:rgba(7,7,14,0.94);
+  backdrop-filter:blur(22px);
+  border-bottom:1px solid var(--line);
+}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.logo-mark{
+  width:34px;height:34px;background:var(--red);
+  border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:15px;box-shadow:0 0 16px rgba(230,57,70,.55);flex-shrink:0;
+}
+.logo-name{font-family:var(--fn);font-size:21px;letter-spacing:2.5px;}
+.logo-name span{color:var(--red);}
+
+.nav-crumb{
+  display:flex;align-items:center;gap:7px;
+  font-size:12px;color:var(--mute);
+}
+.nav-crumb a{color:var(--mute);text-decoration:none;transition:color .2s;}
+.nav-crumb a:hover{color:var(--txt);}
+.nav-crumb .sep{color:var(--dim);}
+.nav-crumb .cur{color:var(--txt);font-weight:600;}
+
+.nav-right{display:flex;align-items:center;gap:10px;}
+.nav-badge{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(255,183,3,.1);border:1px solid rgba(255,183,3,.25);
+  border-radius:8px;padding:5px 12px;
+  font-size:12px;font-weight:600;color:var(--gold);
+}
+.nav-back{
+  display:flex;align-items:center;gap:7px;
+  background:var(--card2);border:1px solid var(--line2);
+  border-radius:8px;padding:6px 13px;
+  font-size:12px;font-weight:600;color:var(--mute);
+  text-decoration:none;transition:all .2s;
+}
+.nav-back:hover{color:var(--txt);border-color:rgba(255,255,255,.2);}
+
+/* Page grid */
+.page{
+  position:relative;z-index:1;flex:1;
+  display:grid;grid-template-columns:1fr 400px;
+  min-height:calc(100vh - 58px);
+}
+
+/* ══ LEFT INFO ══ */
+.info-col{
+  padding:54px 52px;
+  display:flex;flex-direction:column;justify-content:center;
+  gap:38px;border-right:1px solid var(--line);
+}
+
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(230,57,70,.1);border:1px solid rgba(230,57,70,.28);
+  border-radius:20px;padding:5px 14px;
+  font-size:10px;font-weight:700;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--red);width:fit-content;
+}
+.live-dot{
+  width:6px;height:6px;background:var(--red);
+  border-radius:50%;animation:pdot 1.4s infinite;
+}
+@keyframes pdot{0%,100%{box-shadow:0 0 0 0 rgba(230,57,70,.5);}50%{box-shadow:0 0 0 7px transparent;}}
+
+.hero-title{
+  font-family:var(--fn);
+  font-size:clamp(54px,5.5vw,86px);
+  letter-spacing:3px;line-height:.9;
+}
+.hero-title .accent{color:var(--red);}
+.hero-title .ghost{
+  color:transparent;
+  -webkit-text-stroke:1.5px rgba(255,255,255,.15);
+  font-size:.55em;letter-spacing:10px;
+}
+
+.hero-desc{font-size:14px;color:var(--mute);line-height:1.8;max-width:420px;}
+
+.stat-row{display:flex;gap:20px;}
+.stat-card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:16px 20px;flex:1;
+  position:relative;overflow:hidden;transition:border-color .2s;
+}
+.stat-card:hover{border-color:var(--line2);}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  border-radius:12px 12px 0 0;
+}
+.stat-card.r::before{background:var(--red);}
+.stat-card.g::before{background:var(--gold);}
+.stat-card.j::before{background:var(--jade);}
+.sc-val{font-family:var(--fn);font-size:34px;letter-spacing:1px;margin-bottom:2px;}
+.stat-card.r .sc-val{color:var(--red);}
+.stat-card.g .sc-val{color:var(--gold);}
+.stat-card.j .sc-val{color:var(--jade);}
+.sc-lbl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);}
+
+.sec-lbl{font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--mute);margin-bottom:12px;}
+.recent-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.rc{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:11px;padding:13px 12px;
+  position:relative;transition:all .2s;overflow:hidden;
+}
+.rc:hover{border-color:var(--line2);transform:translateY(-2px);}
+.rc-em{font-size:26px;margin-bottom:7px;}
+.rc-name{font-size:12px;font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rc-meta{font-size:10px;color:var(--mute);margin-bottom:6px;}
+.rc-bar-wrap{height:3px;background:var(--dim);border-radius:2px;overflow:hidden;}
+.rc-bar{height:100%;border-radius:2px;}
+.rc-bar.r{background:var(--red);}
+.rc-bar.g{background:var(--gold);}
+.rc-bar.j{background:var(--jade);}
+.rc-rating{position:absolute;top:10px;right:10px;font-size:10px;font-weight:700;color:var(--gold);font-family:var(--fm);}
+
+.tips{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:18px 20px;}
+.tips-head{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.tip-list{display:flex;flex-direction:column;gap:9px;}
+.tip{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:var(--mute);line-height:1.55;}
+.td{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.td.r{background:var(--red);}
+.td.g{background:var(--gold);}
+.td.j{background:var(--jade);}
+.tip b{color:var(--txt);font-weight:600;}
+
+/* ══ RIGHT FORM ══ */
+.form-col{
+  background:var(--card);border-left:1px solid var(--line);
+  display:flex;flex-direction:column;
+  overflow-y:auto;position:sticky;top:58px;
+  height:calc(100vh - 58px);
+}
+.form-col::-webkit-scrollbar{width:3px;}
+.form-col::-webkit-scrollbar-thumb{background:var(--dim);}
+
+.form-inner{
+  padding:40px 34px;
+  display:flex;flex-direction:column;
+  animation:up .55s ease both;
+}
+@keyframes up{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+
+.f-eyebrow{
+  display:flex;align-items:center;gap:8px;
+  font-size:10px;font-weight:700;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--red);margin-bottom:10px;
+}
+.f-title{font-family:var(--fn);font-size:40px;letter-spacing:3px;line-height:1;margin-bottom:6px;}
+.f-sub{font-size:13px;color:var(--mute);line-height:1.65;margin-bottom:28px;}
+
+.f-div{
+  display:flex;align-items:center;gap:10px;
+  font-size:9px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--dim);
+  margin:0 0 22px;
+}
+.f-div::before,.f-div::after{content:'';flex:1;height:1px;background:var(--line);}
+
+/* Input group */
+.ig{margin-bottom:20px;}
+.ig-lbl{
+  display:flex;align-items:center;gap:7px;
+  font-size:10px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--mute);margin-bottom:8px;
+}
+.ig-lbl i{font-size:11px;}
+.ig-wrap{position:relative;}
+.ig-ico{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--dim);font-size:13px;pointer-events:none;transition:color .2s;
+}
+.ig-ico.ta{top:14px;transform:none;}
+
+.f-input,.f-textarea{
+  width:100%;
+  background:var(--ink2);border:1px solid var(--line2);
+  border-radius:11px;padding:13px 13px 13px 43px;
+  color:var(--txt);font-size:13px;font-family:var(--fb);
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.f-input::placeholder,.f-textarea::placeholder{color:var(--dim);}
+.f-input:focus,.f-textarea:focus{
+  border-color:var(--red);
+  box-shadow:0 0 0 3px rgba(230,57,70,.12);
+}
+.f-input:focus~.ig-ico,.f-textarea:focus~.ig-ico{color:var(--red);}
+.f-input.valid  {border-color:rgba(46,196,182,.45);}
+.f-input.invalid{border-color:rgba(230,57,70,.6);}
+.f-textarea{resize:vertical;min-height:96px;padding-top:13px;}
+
+.char-ct{display:flex;justify-content:flex-end;font-size:10px;color:var(--mute);margin-top:5px;}
+
+/* two-col */
+.ig-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;}
+.ig-row .ig{margin-bottom:0;}
+
+/* Submit */
+.submit-btn{
+  width:100%;background:var(--red);color:#fff;border:none;
+  border-radius:11px;padding:15px;
+  font-size:14px;font-weight:700;font-family:var(--fb);
+  cursor:pointer;letter-spacing:.4px;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  transition:all .25s;
+  box-shadow:0 8px 26px rgba(230,57,70,.32);
+  position:relative;overflow:hidden;
+  margin-top:4px;margin-bottom:12px;
+}
+.submit-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);
+  transform:translateX(-100%);transition:transform .55s;
+}
+.submit-btn:hover:not(:disabled){
+  background:var(--red2);transform:translateY(-2px);
+  box-shadow:0 14px 34px rgba(230,57,70,.48);
+}
+.submit-btn:hover::after{transform:translateX(100%);}
+.submit-btn:active{transform:translateY(0);}
+.submit-btn:disabled{background:var(--dim);box-shadow:none;cursor:not-allowed;opacity:.65;}
+
+.form-note{
+  font-size:11px;color:var(--mute);text-align:center;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.form-note i{color:var(--jade);}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(90px);
+  background:var(--card2);border:1px solid var(--line);
+  border-radius:12px;padding:12px 22px;
+  font-size:12px;font-weight:600;z-index:9999;
+  display:flex;align-items:center;gap:9px;
+  transition:transform .38s cubic-bezier(.22,1,.36,1);
+  box-shadow:0 12px 44px rgba(0,0,0,.65);
+  pointer-events:none;white-space:nowrap;
+}
+.toast.up{transform:translateX(-50%) translateY(0);}
+.toast i{color:var(--jade);}
+.toast.warn i{color:var(--gold);}
+
+.fi{animation:fi .55s ease both;}
+.fd1{animation-delay:.07s;} .fd2{animation-delay:.15s;}
+@keyframes fi{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+@media(max-width:880px){
+  .page{grid-template-columns:1fr;}
+  .info-col{display:none;}
+  .form-col{position:static;height:auto;border-left:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-atm"></div>
+<div class="bg-grain"></div>
+<div class="particle" style="width:4px;height:4px;background:#e63946;left:7%;animation-duration:22s;bottom:-10px;"></div>
+<div class="particle" style="width:3px;height:3px;background:#ffb703;left:22%;animation-duration:26s;animation-delay:5s;bottom:-10px;"></div>
+<div class="particle" style="width:4px;height:4px;background:#2ec4b6;left:60%;animation-duration:20s;animation-delay:10s;bottom:-10px;"></div>
+<div class="particle" style="width:3px;height:3px;background:#7b2fff;left:85%;animation-duration:24s;animation-delay:3s;bottom:-10px;"></div>
+
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="tmsg"></span></div>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="/" class="logo">
+    <div class="logo-mark"><i class="fas fa-film"></i></div>
+    <div class="logo-name">CINE<span>MAX</span></div>
+  </a>
+  <div class="nav-crumb">
+    <a href="/admin-dashboard"><i class="fas fa-grip-vertical"></i> Dashboard</a>
+    <span class="sep">›</span>
+    <a href="/admin-dashboard#movies">Movies</a>
+    <span class="sep">›</span>
+    <span class="cur">Add New Movie</span>
+  </div>
+  <div class="nav-right">
+    <div class="nav-badge"><i class="fas fa-crown"></i> Admin Portal</div>
+    <a href="/admin-dashboard" class="nav-back"><i class="fas fa-arrow-left"></i> Dashboard</a>
+  </div>
+</nav>
+
+<!-- PAGE -->
+<div class="page">
+
+  <!-- LEFT INFO -->
+  <div class="info-col fi fd1">
+    <div>
+      <div class="eyebrow"><div class="live-dot"></div> Admin · Movie Management</div>
+      <h1 class="hero-title">
+        <div>ADD A</div>
+        <div class="accent">NEW</div>
+        <div class="ghost">FILM</div>
+      </h1>
+      <p class="hero-desc">Register a new movie in the CineMax catalogue. Set the title, genre, duration, pricing and a short description — it goes live instantly.</p>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card r"><div class="sc-val">48</div><div class="sc-lbl">Active Movies</div></div>
+      <div class="stat-card g"><div class="sc-val">12</div><div class="sc-lbl">Coming Soon</div></div>
+      <div class="stat-card j"><div class="sc-val">5</div><div class="sc-lbl">Added This Week</div></div>
+    </div>
+
+    <div>
+      <div class="sec-lbl">Recently Added</div>
+      <div class="recent-grid">
+        <div class="rc">
+          <div class="rc-em">🔥</div>
+          <div class="rc-name">Kalki 2898-AD</div>
+          <div class="rc-meta">Action · 182 min · ₹350</div>
+          <div class="rc-bar-wrap"><div class="rc-bar r" style="width:92%"></div></div>
+          <div class="rc-rating">9.1★</div>
+        </div>
+        <div class="rc">
+          <div class="rc-em">👻</div>
+          <div class="rc-name">Stree 3</div>
+          <div class="rc-meta">Horror · 138 min · ₹250</div>
+          <div class="rc-bar-wrap"><div class="rc-bar g" style="width:88%"></div></div>
+          <div class="rc-rating">8.8★</div>
+        </div>
+        <div class="rc">
+          <div class="rc-em">🌿</div>
+          <div class="rc-name">Pushpa 3</div>
+          <div class="rc-meta">Drama · 200 min · ₹300</div>
+          <div class="rc-bar-wrap"><div class="rc-bar j" style="width:75%"></div></div>
+          <div class="rc-rating">8.5★</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tips">
+      <div class="tips-head"><i class="fas fa-lightbulb" style="color:var(--gold)"></i> Admin Tips</div>
+      <div class="tip-list">
+        <div class="tip"><div class="td r"></div><div>Use the <b>exact release title</b> — it appears on tickets, booking emails and the home page.</div></div>
+        <div class="tip"><div class="td g"></div><div><b>Ticket price</b> is the base rate. IMAX / 4DX surcharges are applied automatically at checkout.</div></div>
+        <div class="tip"><div class="td j"></div><div>Keep the <b>description under 200 characters</b> for best readability on mobile screens.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT FORM -->
+  <div class="form-col fi fd2">
+    <div class="form-inner">
+
+      <div class="f-eyebrow"><i class="fas fa-plus-circle"></i> New Entry</div>
+      <h2 class="f-title">ADD MOVIE</h2>
+      <p class="f-sub">Fill in the details below to publish this movie to the CineMax platform.</p>
+
+      <form action="/add-movie" method="post" enctype="multipart/form-data" onsubmit="return handleSubmit(event)">
+
+        <div class="f-div">Movie Details</div>
+
+        <!-- Title -->
+        <div class="ig">
+          <div class="ig-lbl"><i class="fas fa-heading"></i> Movie Title</div>
+          <div class="ig-wrap">
+            <input class="f-input" type="text" name="title"
+              placeholder="Enter movie title" required oninput="lv(this,2)">
+            <i class="fas fa-film ig-ico"></i>
+          </div>
+        </div>
+
+        <!-- Genre -->
+        <div class="ig">
+          <div class="ig-lbl"><i class="fas fa-tags"></i> Genre</div>
+          <div class="ig-wrap">
+            <input class="f-input" type="text" name="genre"
+              placeholder="Action / Drama / Comedy" required oninput="lv(this,2)">
+            <i class="fas fa-tag ig-ico"></i>
+          </div>
+        </div>
+
+        <!-- Duration + Price -->
+        <div class="ig-row">
+          <div class="ig">
+            <div class="ig-lbl"><i class="fas fa-clock"></i> Duration (Minutes)</div>
+            <div class="ig-wrap">
+              <input class="f-input" type="number" name="duration"
+                placeholder="120" required oninput="lv(this,1)">
+              <i class="fas fa-stopwatch ig-ico"></i>
+            </div>
+          </div>
+          <div class="ig">
+            <div class="ig-lbl"><i class="fas fa-rupee-sign"></i> Ticket Price</div>
+            <div class="ig-wrap">
+              <input class="f-input" type="number" name="price"
+                placeholder="250" required oninput="lv(this,1)">
+              <i class="fas fa-rupee-sign ig-ico"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="f-div">Description</div>
+
+        <!-- Description -->
+        <div class="ig">
+          <div class="ig-lbl"><i class="fas fa-align-left"></i> Description</div>
+          <div class="ig-wrap">
+            <textarea class="f-textarea" name="description"
+              id="desc" oninput="countChars(this)"
+              placeholder="Short movie description"></textarea>
+            <i class="fas fa-align-left ig-ico ta"></i>
+          </div>
+          <div class="char-ct"><span id="cc">0 / 200</span></div>
+        </div>
+
+        <!-- Submit -->
+        <button class="submit-btn" type="submit" id="sub-btn">
+          <i class="fas fa-plus-circle"></i>
+          <span id="sub-txt">Add Movie to CineMax</span>
+        </button>
+
+        <div class="form-note">
+          <i class="fas fa-shield-alt"></i>
+          Movie goes live immediately after submission
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function lv(inp, min) {
+  const v = inp.value.trim();
+  if (!v) { inp.classList.remove('valid','invalid'); return; }
+  inp.classList.toggle('valid',   v.length >= min);
+  inp.classList.toggle('invalid', v.length <  min);
+}
+
+function countChars(el) {
+  const n = el.value.length;
+  const cc = document.getElementById('cc');
+  cc.textContent = n + ' / 200';
+  cc.style.color = n > 200 ? 'var(--red)' : n > 160 ? 'var(--gold)' : 'var(--mute)';
+}
+
+function handleSubmit(e) {
+  const checks = [
+    ['title',    'Movie title is required!'],
+    ['genre',    'Genre is required!'],
+    ['duration', 'Duration is required!'],
+    ['price',    'Ticket price is required!'],
+  ];
+  for (const [name, msg] of checks) {
+    if (!document.querySelector(`[name="${name}"]`).value.trim()) {
+      toast(msg, true);
+      document.querySelector(`[name="${name}"]`).focus();
+      e.preventDefault(); return false;
+    }
+  }
+  const btn = document.getElementById('sub-btn');
+  btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Publishing…';
+  btn.disabled = true;
+  return true;
+}
+
+let _t;
+function toast(msg, warn = false) {
+  const el = document.getElementById('toast');
+  document.getElementById('tmsg').textContent = msg;
+  el.className = 'toast up' + (warn ? ' warn' : '');
+  el.querySelector('i').className = warn ? 'fas fa-exclamation-triangle' : 'fas fa-check-circle';
+  clearTimeout(_t);
+  _t = setTimeout(() => el.classList.remove('up'), 3000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <title>CineMa — Sign In</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --red:    #E63946;
+            --red2:   #c1121f;
+            --gold:   #FFB703;
+            --dark:   #08080f;
+            --dark2:  #0f0f1a;
+            --card:   #13131e;
+            --card2:  #1a1a2a;
+            --border: rgba(255,255,255,0.07);
+            --border2:rgba(255,255,255,0.12);
+            --white:  #f4f4f8;
+            --muted:  #7a7a9a;
+            --dim:    #3a3a55;
+            --green:  #2ec4b6;
+            --fn: 'Bebas Neue', sans-serif;
+            --fb: 'DM Sans', sans-serif;
+            --fm: 'JetBrains Mono', monospace;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--fb);
+            background: var(--dark);
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+     
+        .left-panel {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px 48px;
+            overflow: hidden;
+        }
+
+        
+        .left-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 70% at 30% 50%, rgba(230,57,70,0.18) 0%, transparent 65%),
+                radial-gradient(ellipse 60% 60% at 80% 20%, rgba(255,183,3,0.08) 0%, transparent 55%),
+                radial-gradient(ellipse 50% 80% at 10% 80%, rgba(123,47,255,0.10) 0%, transparent 60%),
+                var(--dark2);
+            z-index: 0;
+        }
+
+       
+        .left-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            background-size: 200px;
+            opacity: 0.4;
+            z-index: 1;
+        }
+
+      
+        .left-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: repeating-linear-gradient(
+                -45deg,
+                transparent,
+                transparent 80px,
+                rgba(255,255,255,0.012) 80px,
+                rgba(255,255,255,0.012) 81px
+            );
+            z-index: 1;
+        }
+
+       
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: floatUp linear infinite;
+            opacity: 0;
+            z-index: 2;
+        }
+
+        @keyframes floatUp {
+            0%   { transform: translateY(0) scale(1); opacity: 0; }
+            10%  { opacity: 0.5; }
+            90%  { opacity: 0.2; }
+            100% { transform: translateY(-100vh) scale(0.3); opacity: 0; }
+        }
+
+        .left-content { position: relative; z-index: 5; }
+
+      
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-mark {
+            width: 42px; height: 42px;
+            background: var(--red);
+            border-radius: 11px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 0 24px rgba(230,57,70,0.5);
+            flex-shrink: 0;
+        }
+
+        .logo-name {
+            font-family: var(--fn);
+            font-size: 28px;
+            letter-spacing: 3px;
+        }
+
+        .logo-name span { color: var(--red); }
+
+        /* Hero text block */
+        .left-hero { position: relative; z-index: 5; }
+
+        .left-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(230,57,70,0.12);
+            border: 1px solid rgba(230,57,70,0.3);
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--red);
+            margin-bottom: 24px;
+        }
+
+        .live-dot {
+            width: 7px; height: 7px;
+            background: var(--red);
+            border-radius: 50%;
+            animation: pulse 1.4s infinite;
+        }
+
+        @keyframes pulse {
+            0%,100% { box-shadow: 0 0 0 0 rgba(230,57,70,0.5); }
+            50%      { box-shadow: 0 0 0 8px transparent; }
+        }
+
+        .left-title {
+            font-family: var(--fn);
+            font-size: clamp(54px, 6vw, 88px);
+            letter-spacing: 4px;
+            line-height: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .left-title .accent { color: var(--red); }
+
+        .left-title .ghost {
+            color: transparent;
+            -webkit-text-stroke: 1.5px rgba(255,255,255,0.2);
+            font-size: 0.62em;
+            letter-spacing: 12px;
+        }
+
+        .left-sub {
+            font-size: 15px;
+            color: var(--muted);
+            line-height: 1.75;
+            max-width: 380px;
+            margin-bottom: 40px;
+        }
+
+       
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .feat {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .feat-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .feat-dot.red { background: var(--red); }
+        .feat-dot.gold { background: var(--gold); }
+        .feat-dot.green { background: var(--green); }
+        .feat-dot.purple { background: #7b2fff; }
+
+        .feat span { color: var(--white); font-weight: 600; }
+
+        .now-showing {
+            position: relative;
+            z-index: 5;
+        }
+
+        .ns-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        .ns-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .ns-card {
+            flex: 1;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 14px 12px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .ns-card:hover { border-color: rgba(230,57,70,0.3); }
+
+        .ns-poster {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .ns-title {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ns-meta {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .ns-rating {
+            position: absolute;
+            top: 10px; right: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+       
+        .right-panel {
+            width: 480px;
+            flex-shrink: 0;
+            background: var(--card);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 56px 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .right-panel::before {
+            content: '';
+            position: absolute;
+            top: -120px; right: -120px;
+            width: 340px; height: 340px;
+            background: radial-gradient(circle, rgba(230,57,70,0.07) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .right-panel::after {
+            content: '';
+            position: absolute;
+            bottom: -80px; left: -80px;
+            width: 260px; height: 260px;
+            background: radial-gradient(circle, rgba(123,47,255,0.06) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .form-area {
+            position: relative;
+            z-index: 2;
+            animation: formIn 0.7s ease both;
+        }
+
+        @keyframes formIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--red);
+            margin-bottom: 18px;
+        }
+
+        .form-eyebrow i { font-size: 12px; }
+
+        .form-title {
+            font-family: var(--fn);
+            font-size: 46px;
+            letter-spacing: 3px;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .form-subtitle {
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 36px;
+            line-height: 1.6;
+        }
+
+        
+        .error-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(230,57,70,0.1);
+            border: 1px solid rgba(230,57,70,0.3);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: var(--red);
+            animation: shake 0.4s ease;
+        }
+
+        .error-box:empty { display: none; }
+
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            20%     { transform: translateX(-6px); }
+            40%     { transform: translateX(6px); }
+            60%     { transform: translateX(-4px); }
+            80%     { transform: translateX(4px); }
+        }
+
+       
+        .input-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            color: var(--dim);
+            font-size: 14px;
+            transition: color 0.2s;
+            pointer-events: none;
+        }
+
+        .input-field {
+            width: 100%;
+            background: var(--dark2);
+            border: 1px solid var(--border2);
+            border-radius: 12px;
+            padding: 14px 14px 14px 46px;
+            color: var(--white);
+            font-size: 14px;
+            font-family: var(--fb);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-field::placeholder { color: var(--dim); }
+
+        .input-field:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(230,57,70,0.12);
+        }
+
+        .input-field:focus + .input-icon,
+        .input-wrap:focus-within .input-icon {
+            color: var(--red);
+        }
+
+        
+        .pw-toggle {
+            position: absolute;
+            right: 14px;
+            background: none;
+            border: none;
+            color: var(--dim);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px;
+            transition: color 0.2s;
+        }
+
+        .pw-toggle:hover { color: var(--muted); }
+
+       
+        .forgot-row {
+            display: flex;
+            justify-content: flex-end;
+            margin: -8px 0 24px;
+        }
+
+        .forgot-link {
+            font-size: 12px;
+            color: var(--red);
+            cursor: pointer;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        .forgot-link:hover { opacity: 0.75; }
+
+        
+        .submit-btn {
+            width: 100%;
+            background: var(--red);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: var(--fb);
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 8px 28px rgba(230,57,70,0.3);
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s;
+        }
+
+        .submit-btn:hover {
+            background: var(--red2);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 36px rgba(230,57,70,0.4);
+        }
+
+        .submit-btn:hover::after { transform: translateX(100%); }
+
+        .submit-btn:active { transform: translateY(0); }
+
+      
+        .or-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .or-divider::before,
+        .or-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .or-divider span {
+            font-size: 11px;
+            color: var(--dim);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+       
+        .admin-badge {
+            background: rgba(255,183,3,0.08);
+            border: 1px solid rgba(255,183,3,0.2);
+            border-radius: 12px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .admin-badge-icon {
+            width: 38px; height: 38px;
+            background: rgba(255,183,3,0.12);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .admin-badge-text strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 2px;
+        }
+
+        .admin-badge-text span {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        
+        .back-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            font-size: 13px;
+            color: var(--muted);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover { color: var(--white); }
+
+        .back-link i { font-size: 11px; }
+
+        
+        .form-footer {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .form-footer-text {
+            font-size: 11px;
+            color: var(--dim);
+        }
+
+        .form-footer-secure {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--green);
+            font-weight: 600;
+        }
+
+       
+        .input-field.valid { border-color: rgba(46,196,182,0.5); }
+        .input-field.invalid { border-color: rgba(230,57,70,0.6); }
+
+       
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 22px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            transition: transform 0.4s cubic-bezier(0.22,1,0.36,1);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: var(--red); }
+
+       
+        @media (max-width: 900px) {
+            .left-panel { display: none; }
+            .right-panel { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+
+<div class="toast" id="toast">
+    <i class="fas fa-exclamation-circle"></i>
+    <span id="toast-msg">Please fill in all fields.</span>
+</div>
+
+
+<div class="left-panel">
+    <div class="left-bg"></div>
+
+    <!-- Floating particles -->
+    <div class="particle" style="width:4px;height:4px;background:#e63946;left:8%;animation-duration:20s;animation-delay:0s;bottom:-10px;"></div>
+    <div class="particle" style="width:3px;height:3px;background:#ffb703;left:25%;animation-duration:24s;animation-delay:4s;bottom:-10px;"></div>
+    <div class="particle" style="width:5px;height:5px;background:#e63946;left:50%;animation-duration:18s;animation-delay:8s;bottom:-10px;"></div>
+    <div class="particle" style="width:3px;height:3px;background:#2ec4b6;left:70%;animation-duration:22s;animation-delay:2s;bottom:-10px;"></div>
+    <div class="particle" style="width:4px;height:4px;background:#7b2fff;left:88%;animation-duration:19s;animation-delay:11s;bottom:-10px;"></div>
+
+   
+    <div class="left-content">
+        <a href="/" class="logo">
+            <div class="logo-mark"><i class="fas fa-film"></i></div>
+            <div class="logo-name">CINE<span>MA</span></div>
+        </a>
+    </div>
+
+  
+    <div class="left-hero">
+        <div class="left-eyebrow">
+            <div class="live-dot"></div>
+            Welcome back to the cinema
+        </div>
+        <h1 class="left-title">
+            <div>YOUR SEAT</div>
+            <div class="accent">AWAITS</div>
+            <div class="ghost">SIGN IN</div>
+        </h1>
+        <p class="left-sub">
+            Access your bookings, saved movies, exclusive member offers and loyalty credits — all in one place.
+        </p>
+        <div class="feature-list">
+            <div class="feat"><div class="feat-dot red"></div><span>Instant e-tickets</span> — confirmed in under 10 seconds</div>
+            <div class="feat"><div class="feat-dot gold"></div><span>Seat selection</span> — Recliner, IMAX, 4DX &amp; Couple</div>
+            <div class="feat"><div class="feat-dot green"></div><span>Pre-order F&amp;B</span> — delivered right to your seat</div>
+            <div class="feat"><div class="feat-dot purple"></div><span>Zero hassle cancellations</span> — refund in minutes</div>
+        </div>
+    </div>
+
+   
+    <div class="now-showing">
+        <div class="ns-label">Now Showing</div>
+        <div class="ns-row">
+            <div class="ns-card">
+                <div class="ns-poster">🔥</div>
+                <div class="ns-title">Kalki 2898-AD</div>
+                <div class="ns-meta">Hindi · IMAX · 3h 2m</div>
+                <div class="ns-rating"><i class="fas fa-star"></i> 9.1</div>
+            </div>
+            <div class="ns-card">
+                <div class="ns-poster">👻</div>
+                <div class="ns-title">Stree 3</div>
+                <div class="ns-meta">Hindi · 4DX · 2h 18m</div>
+                <div class="ns-rating"><i class="fas fa-star"></i> 8.8</div>
+            </div>
+            <div class="ns-card">
+                <div class="ns-poster">🌿</div>
+                <div class="ns-title">Pushpa 3</div>
+                <div class="ns-meta">Telugu · 3h 20m</div>
+                <div class="ns-rating"><i class="fas fa-star"></i> 8.5</div>
+            </div>
+            <div class="ns-card">
+                <div class="ns-poster">💎</div>
+                <div class="ns-title">KGF Chapter 3</div>
+                <div class="ns-meta">Kannada · 4K · 3h 10m</div>
+                <div class="ns-rating"><i class="fas fa-star"></i> 7.9</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="right-panel">
+    <div class="form-area">
+
+        
+        <div class="form-eyebrow">
+            <i class="fas fa-shield-alt"></i>
+            Secure Sign In
+        </div>
+
+        <h2 class="form-title">SIGN IN</h2>
+        <p class="form-subtitle">
+            Enter your credentials to access your CineMa account.
+        </p>
+
+      
+        <div class="admin-badge">
+            <div class="admin-badge-icon"><i class="fas fa-crown" style="color:var(--gold);"></i></div>
+            <div class="admin-badge-text">
+                <strong>Theatre Admin Portal</strong>
+                <span>Manage shows, bookings & analytics</span>
+            </div>
+        </div>
+
+      
+        <div class="error-box" id="error-box" th:if="${error}" th:text="${error}">
+            <i class="fas fa-exclamation-circle" style="flex-shrink:0;"></i>
+        </div>
+
+        
+        <form name="loginForm"
+              action="/login"
+              method="post"
+              onsubmit="return validateForm(event)">
+
+            
+            <div class="input-group">
+                <label class="input-label" for="username">Username</label>
+                <div class="input-wrap">
+                    <i class="fas fa-user input-icon"></i>
+                    <input
+                        class="input-field"
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        oninput="liveValidate(this, 2)"
+                    />
+                </div>
+            </div>
+
+           
+            <div class="input-group">
+                <label class="input-label" for="password">Password</label>
+                <div class="input-wrap">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input
+                        class="input-field"
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        oninput="liveValidate(this, 5)"
+                    />
+                    <button type="button" class="pw-toggle" onclick="togglePw()" id="pw-btn" title="Show password">
+                        <i class="fas fa-eye" id="pw-icon"></i>
+                    </button>
+                </div>
+            </div>
+
+           
+            <div class="forgot-row">
+                <a href="#" class="forgot-link" onclick="showToast('A reset link will be sent to your registered email.'); return false;">
+                    Forgot password?
+                </a>
+            </div>
+
+          
+            <button class="submit-btn" type="submit">
+                <i class="fas fa-sign-in-alt"></i>
+                Sign In to CineMa
+            </button>
+
+        </form>
+
+        
+        <div class="or-divider"><span>OR</span></div>
+
+     
+        <a href="/" class="back-link">
+            <i class="fas fa-arrow-left"></i>
+            Back to CineMa Home
+        </a>
+
+       
+        <div class="form-footer">
+            <span class="form-footer-text">© 2026 CineMa Technologies Pvt. Ltd.</span>
+            <div class="form-footer-secure">
+                <i class="fas fa-lock"></i>
+                256-bit SSL Secure
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+    function validateForm(e) {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+
+        if (!username || !password) {
+            e.preventDefault();
+            showToast('Username and password are required.');
+            if (!username) shake(document.getElementById('username'));
+            if (!password) shake(document.getElementById('password'));
+            return false;
+        }
+
+        if (password.length < 5) {
+            e.preventDefault();
+            showToast('Password must be at least 5 characters.');
+            shake(document.getElementById('password'));
+            return false;
+        }
+
+        const btn = document.querySelector('.submit-btn');
+        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Signing In…';
+        btn.style.opacity = '0.85';
+        btn.disabled = true;
+        return true;
+    }
+
+   
+    function liveValidate(input, minLen) {
+        const val = input.value.trim();
+        if (val.length === 0) {
+            input.classList.remove('valid','invalid');
+        } else if (val.length >= minLen) {
+            input.classList.add('valid');
+            input.classList.remove('invalid');
+        } else {
+            input.classList.add('invalid');
+            input.classList.remove('valid');
+        }
+    }
+
+    function togglePw() {
+        const input = document.getElementById('password');
+        const icon  = document.getElementById('pw-icon');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.className = 'fas fa-eye-slash';
+        } else {
+            input.type = 'password';
+            icon.className = 'fas fa-eye';
+        }
+    }
+
+    function shake(el) {
+        el.style.animation = 'none';
+        el.getBoundingClientRect();
+        el.style.animation = 'shake 0.4s ease';
+        el.style.borderColor = 'rgba(230,57,70,0.7)';
+        setTimeout(() => { el.style.animation = ''; }, 450);
+    }
+
+    
+    let _tt;
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        t.classList.add('show');
+        clearTimeout(_tt);
+        _tt = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    
+    window.addEventListener('DOMContentLoaded', () => {
+        const eb = document.getElementById('error-box');
+        if (eb && eb.textContent.trim()) {
+            eb.innerHTML = `<i class="fas fa-exclamation-circle" style="flex-shrink:0;"></i> ${eb.textContent.trim()}`;
+        }
+    });
+
+   
+    const style = document.createElement('style');
+    style.textContent = `@keyframes shake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-6px);} 40%{transform:translateX(6px);} 60%{transform:translateX(-4px);} 80%{transform:translateX(4px);} }`;
+    document.head.appendChild(style);
+</script>
+</body>
+</html>

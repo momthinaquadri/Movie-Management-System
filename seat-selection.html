@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <title>CineMax — Select Seats</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --red:    #E63946;
+            --red2:   #c1121f;
+            --gold:   #FFB703;
+            --dark:   #08080f;
+            --dark2:  #0f0f1a;
+            --card:   #13131e;
+            --card2:  #1a1a2a;
+            --border: rgba(255,255,255,0.07);
+            --border2:rgba(255,255,255,0.12);
+            --white:  #f4f4f8;
+            --muted:  #7a7a9a;
+            --dim:    #3a3a55;
+            --green:  #2ec4b6;
+            --purple: #7b2fff;
+            --fn: 'Bebas Neue', sans-serif;
+            --fb: 'DM Sans', sans-serif;
+            --fm: 'JetBrains Mono', monospace;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--fb);
+            background: var(--dark);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--dark); }
+        ::-webkit-scrollbar-thumb { background: var(--red); border-radius: 4px; }
+
+        /* ── NAVBAR ── */
+        nav {
+            position: sticky;
+            top: 0; z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            height: 62px;
+            background: rgba(8,8,15,0.92);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-logo {
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-mark {
+            width: 34px; height: 34px;
+            background: var(--red);
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px;
+            box-shadow: 0 0 16px rgba(230,57,70,0.5);
+        }
+
+        .logo-name {
+            font-family: var(--fn);
+            font-size: 22px;
+            letter-spacing: 2px;
+        }
+
+        .logo-name span { color: var(--red); }
+
+        .nav-steps {
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--dim);
+            padding: 0 18px;
+        }
+
+        .step.active { color: var(--white); }
+        .step.done { color: var(--green); }
+
+        .step-num {
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1.5px solid var(--dim);
+            color: var(--dim);
+        }
+
+        .step.active .step-num {
+            background: var(--red);
+            border-color: var(--red);
+            color: white;
+            box-shadow: 0 0 12px rgba(230,57,70,0.4);
+        }
+
+        .step.done .step-num {
+            background: var(--green);
+            border-color: var(--green);
+            color: white;
+        }
+
+        .step-arrow {
+            color: var(--dim);
+            font-size: 10px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-timer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(230,57,70,0.1);
+            border: 1px solid rgba(230,57,70,0.25);
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-family: var(--fm);
+            font-size: 14px;
+            color: var(--red);
+        }
+
+        /* ── MOVIE INFO HEADER ── */
+        .movie-header {
+            background: var(--dark2);
+            border-bottom: 1px solid var(--border);
+            padding: 18px 40px;
+        }
+
+        .movie-header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .movie-info-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .movie-poster-mini {
+            width: 54px; height: 72px;
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .movie-title {
+            font-family: var(--fn);
+            font-size: 26px;
+            letter-spacing: 1.5px;
+            margin-bottom: 5px;
+        }
+
+        .movie-chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            font-size: 10px;
+            padding: 3px 9px;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.06);
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .chip.red { background: rgba(230,57,70,0.12); color: var(--red); }
+        .chip.gold { background: rgba(255,183,3,0.12); color: var(--gold); }
+        .chip.green { background: rgba(46,196,182,0.12); color: var(--green); }
+
+        .movie-info-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+        }
+
+        .show-detail {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .show-detail strong {
+            color: var(--white);
+            font-weight: 700;
+        }
+
+        /* ── MAIN LAYOUT ── */
+        .page-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 0;
+            min-height: calc(100vh - 130px);
+        }
+
+        /* ── THEATRE SECTION ── */
+        .theatre-section {
+            padding: 32px 40px 40px;
+            overflow-y: auto;
+        }
+
+        /* Screen */
+        .screen-wrap {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .screen {
+            display: inline-block;
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .screen-surface {
+            height: 12px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.05) 100%);
+            border-radius: 4px 4px 0 0;
+            box-shadow: 0 -4px 40px rgba(255,255,255,0.15), 0 0 80px rgba(255,255,255,0.06);
+            margin-bottom: 0;
+        }
+
+        .screen-glow {
+            height: 60px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, transparent 100%);
+            border-radius: 0 0 50% 50% / 0 0 40px 40px;
+        }
+
+        .screen-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        /* ── SEAT CATEGORIES LEGEND ── */
+        .legend {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .legend-seat {
+            width: 20px; height: 20px;
+            border-radius: 5px 5px 2px 2px;
+            position: relative;
+        }
+
+        .legend-seat::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 3px;
+            right: 3px;
+            height: 3px;
+            border-radius: 0 0 2px 2px;
+            background: inherit;
+            filter: brightness(0.6);
+        }
+
+        .legend-seat.available { background: var(--card2); border: 1.5px solid rgba(255,255,255,0.15); }
+        .legend-seat.selected  { background: var(--red); border: 1.5px solid var(--red); }
+        .legend-seat.booked    { background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.06); }
+        .legend-seat.premium   { background: rgba(255,183,3,0.2); border: 1.5px solid rgba(255,183,3,0.5); }
+        .legend-seat.recliner  { background: rgba(123,47,255,0.2); border: 1.5px solid rgba(123,47,255,0.5); }
+
+        /* ── SEAT GRID ── */
+        .seat-map {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .seat-section {
+            margin-bottom: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .section-name {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .section-price {
+            font-family: var(--fm);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .seats-row {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            margin-bottom: 8px;
+        }
+
+        .row-label {
+            width: 28px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--dim);
+            font-family: var(--fm);
+            flex-shrink: 0;
+            text-align: center;
+        }
+
+        .seats-inner {
+            display: flex;
+            gap: 6px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .aisle { width: 24px; flex-shrink: 0; }
+
+        /* Individual seat */
+        .seat-label {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .seat-label input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            width: 0; height: 0;
+        }
+
+        .seat-body {
+            width: 32px;
+            height: 28px;
+            border-radius: 6px 6px 2px 2px;
+            position: relative;
+            transition: transform 0.15s, box-shadow 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-family: var(--fm);
+            font-weight: 600;
+            user-select: none;
+        }
+
+        /* Seat armrest effect */
+        .seat-body::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 2px;
+            right: 2px;
+            height: 4px;
+            border-radius: 0 0 4px 4px;
+        }
+
+        /* Available */
+        .seat-label:not(.booked):not(.recliner-seat) .seat-body {
+            background: var(--card2);
+            border: 1.5px solid rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.35);
+        }
+
+        .seat-label:not(.booked):not(.recliner-seat) .seat-body::after {
+            background: rgba(255,255,255,0.06);
+        }
+
+        .seat-label:not(.booked):not(.recliner-seat):hover .seat-body {
+            background: rgba(230,57,70,0.2);
+            border-color: rgba(230,57,70,0.5);
+            transform: translateY(-3px) scale(1.08);
+            box-shadow: 0 6px 16px rgba(230,57,70,0.25);
+            color: var(--red);
+        }
+
+        /* Selected */
+        .seat-label:not(.booked) input:checked ~ .seat-body {
+            background: var(--red) !important;
+            border-color: var(--red) !important;
+            color: white !important;
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: 0 6px 20px rgba(230,57,70,0.45);
+        }
+
+        .seat-label:not(.booked) input:checked ~ .seat-body::after {
+            background: var(--red2) !important;
+        }
+
+        /* Booked */
+        .seat-label.booked .seat-body {
+            background: rgba(255,255,255,0.03);
+            border: 1.5px solid rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.08);
+            cursor: not-allowed;
+        }
+
+        .seat-label.booked .seat-body::after {
+            background: rgba(255,255,255,0.02);
+        }
+
+        /* Premium */
+        .seat-label.premium-seat:not(.booked) .seat-body {
+            background: rgba(255,183,3,0.1);
+            border: 1.5px solid rgba(255,183,3,0.35);
+            color: rgba(255,183,3,0.6);
+        }
+
+        .seat-label.premium-seat:not(.booked) .seat-body::after {
+            background: rgba(255,183,3,0.08);
+        }
+
+        .seat-label.premium-seat:not(.booked):hover .seat-body {
+            background: rgba(255,183,3,0.25);
+            border-color: rgba(255,183,3,0.6);
+            transform: translateY(-3px) scale(1.08);
+            box-shadow: 0 6px 16px rgba(255,183,3,0.2);
+            color: var(--gold);
+        }
+
+        .seat-label.premium-seat input:checked ~ .seat-body {
+            background: var(--gold) !important;
+            border-color: var(--gold) !important;
+            color: #000 !important;
+            box-shadow: 0 6px 20px rgba(255,183,3,0.4) !important;
+        }
+
+        .seat-label.premium-seat input:checked ~ .seat-body::after {
+            background: #c87700 !important;
+        }
+
+        /* Recliner */
+        .seat-label.recliner-seat:not(.booked) .seat-body {
+            width: 36px;
+            height: 34px;
+            border-radius: 8px 8px 2px 2px;
+            background: rgba(123,47,255,0.12);
+            border: 1.5px solid rgba(123,47,255,0.4);
+            color: rgba(123,47,255,0.7);
+        }
+
+        .seat-label.recliner-seat:not(.booked) .seat-body::after {
+            background: rgba(123,47,255,0.08);
+        }
+
+        .seat-label.recliner-seat:not(.booked):hover .seat-body {
+            background: rgba(123,47,255,0.25);
+            border-color: rgba(123,47,255,0.65);
+            transform: translateY(-3px) scale(1.08);
+            box-shadow: 0 6px 16px rgba(123,47,255,0.3);
+            color: var(--purple);
+        }
+
+        .seat-label.recliner-seat input:checked ~ .seat-body {
+            background: var(--purple) !important;
+            border-color: var(--purple) !important;
+            color: white !important;
+            box-shadow: 0 6px 20px rgba(123,47,255,0.4) !important;
+        }
+
+        /* ── SUMMARY SIDEBAR ── */
+        .summary-sidebar {
+            background: var(--card);
+            border-left: 1px solid var(--border);
+            padding: 28px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            position: sticky;
+            top: 62px;
+            height: calc(100vh - 62px);
+            overflow-y: auto;
+        }
+
+        .summary-sidebar::-webkit-scrollbar { width: 3px; }
+        .summary-sidebar::-webkit-scrollbar-thumb { background: var(--dim); }
+
+        .summary-title {
+            font-family: var(--fn);
+            font-size: 24px;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        /* Show timing card */
+        .show-card {
+            background: var(--dark2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .show-card-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .show-card-row:last-child { margin-bottom: 0; }
+        .show-card-row .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+        .show-card-row .value { font-weight: 600; text-align: right; }
+
+        /* Date tabs */
+        .date-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .date-tab {
+            flex-shrink: 0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--dark2);
+            color: var(--muted);
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .date-tab .day { display: block; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
+        .date-tab .num { display: block; font-family: var(--fn); font-size: 20px; letter-spacing: 1px; line-height: 1; }
+
+        .date-tab.active {
+            background: rgba(230,57,70,0.12);
+            border-color: rgba(230,57,70,0.4);
+            color: var(--red);
+        }
+
+        .date-tab:hover:not(.active) {
+            border-color: rgba(255,255,255,0.15);
+            color: var(--white);
+        }
+
+        /* Time slots */
+        .time-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .time-slots {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 20px;
+        }
+
+        .time-slot {
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: var(--fm);
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--dark2);
+            color: var(--muted);
+            transition: all 0.2s;
+        }
+
+        .time-slot.active {
+            background: rgba(230,57,70,0.12);
+            border-color: rgba(230,57,70,0.4);
+            color: var(--red);
+        }
+
+        .time-slot.almost-full {
+            border-color: rgba(255,183,3,0.3);
+            color: var(--gold);
+            background: rgba(255,183,3,0.06);
+        }
+
+        .time-slot:hover:not(.active) {
+            border-color: rgba(255,255,255,0.15);
+            color: var(--white);
+        }
+
+        .slot-fill {
+            font-size: 9px;
+            font-family: var(--fb);
+            font-weight: 600;
+            display: block;
+            margin-top: 2px;
+            opacity: 0.7;
+        }
+
+        /* Divider */
+        .s-div { height: 1px; background: var(--border); margin: 16px 0; }
+
+        /* Selected seats display */
+        .selected-display {
+            margin-bottom: 16px;
+        }
+
+        .selected-display-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .selected-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            min-height: 36px;
+        }
+
+        .seat-chip {
+            background: rgba(230,57,70,0.12);
+            border: 1px solid rgba(230,57,70,0.3);
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            font-family: var(--fm);
+            color: var(--red);
+            animation: chipIn 0.2s ease;
+        }
+
+        @keyframes chipIn {
+            from { opacity: 0; transform: scale(0.7); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        .no-seat-msg {
+            font-size: 12px;
+            color: var(--dim);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        /* Price breakdown */
+        .price-breakdown {
+            background: var(--dark2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            padding: 4px 0;
+        }
+
+        .price-row .label { color: var(--muted); }
+        .price-row .val { font-weight: 600; font-family: var(--fm); }
+
+        .price-total {
+            border-top: 1px solid var(--border);
+            margin-top: 8px;
+            padding-top: 10px;
+        }
+
+        .price-total .label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .price-total .val {
+            font-family: var(--fn);
+            font-size: 24px;
+            color: var(--red);
+            letter-spacing: 1px;
+        }
+
+        /* Book button */
+        .book-btn {
+            width: 100%;
+            background: var(--red);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: var(--fb);
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.25s;
+            box-shadow: 0 8px 28px rgba(230,57,70,0.3);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .book-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s;
+        }
+
+        .book-btn:hover:not(:disabled) {
+            background: var(--red2);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 36px rgba(230,57,70,0.45);
+        }
+
+        .book-btn:hover::after { transform: translateX(100%); }
+
+        .book-btn:disabled {
+            background: var(--dim);
+            cursor: not-allowed;
+            box-shadow: none;
+            opacity: 0.6;
+        }
+
+        .book-btn:disabled:hover { transform: none; }
+
+        .cancellation-note {
+            font-size: 11px;
+            color: var(--muted);
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .cancellation-note i { color: var(--green); }
+
+        /* Max seat warning */
+        .max-warn {
+            background: rgba(255,183,3,0.08);
+            border: 1px solid rgba(255,183,3,0.2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 11px;
+            color: var(--gold);
+            margin-bottom: 12px;
+            display: none;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .max-warn.show { display: flex; }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 13px 22px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            transition: transform 0.4s cubic-bezier(0.22,1,0.36,1);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: var(--green); }
+        .toast.warn i { color: var(--gold); }
+
+        /* Page load animation */
+        .fade-in {
+            animation: fadeIn 0.6s ease both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in-1 { animation-delay: 0.1s; }
+        .fade-in-2 { animation-delay: 0.2s; }
+        .fade-in-3 { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toast-msg"></span></div>
+
+<!-- ══════════════════════════════
+     NAVBAR
+══════════════════════════════ -->
+<nav>
+    <a href="/" class="nav-logo">
+        <div class="logo-mark"><i class="fas fa-film"></i></div>
+        <div class="logo-name">CINE<span>MA</span></div>
+    </a>
+
+    <div class="nav-steps">
+        <div class="step done">
+            <div class="step-num"><i class="fas fa-check" style="font-size:9px;"></i></div>
+            Movie
+        </div>
+        <i class="fas fa-chevron-right step-arrow"></i>
+        <div class="step active">
+            <div class="step-num">2</div>
+            Seats
+        </div>
+        <i class="fas fa-chevron-right step-arrow"></i>
+        <div class="step">
+            <div class="step-num">3</div>
+            Payment
+        </div>
+        <i class="fas fa-chevron-right step-arrow"></i>
+        <div class="step">
+            <div class="step-num">4</div>
+            Confirmation
+        </div>
+    </div>
+
+    <div class="nav-right">
+        <div class="nav-timer">
+            <i class="fas fa-clock"></i>
+            <span id="timer">09:58</span>
+        </div>
+    </div>
+</nav>
+
+<!-- ══════════════════════════════
+     MOVIE HEADER
+══════════════════════════════ -->
+<div class="movie-header fade-in">
+    <div class="movie-header-inner">
+        <div class="movie-info-left">
+            <div class="movie-poster-mini" style="background:linear-gradient(135deg,#1a0505,#4a0f0f);">🔥</div>
+            <div>
+                <div class="movie-title" th:text="${movie.name}">Kalki 2898-AD</div>
+                <div class="movie-chips">
+                    <span class="chip red">UA</span>
+                    <span class="chip">Hindi</span>
+                    <span class="chip gold">IMAX</span>
+                    <span class="chip">3h 2m</span>
+                    <span class="chip">Sci-Fi / Action</span>
+                    <span class="chip green">⭐ 9.1</span>
+                </div>
+            </div>
+        </div>
+        <div class="movie-info-right">
+            <div class="show-detail"><strong>Wankhede IMAX</strong> — Mumbai</div>
+            <div class="show-detail">Today · <strong>7:30 PM</strong></div>
+            <div class="show-detail">Screen <strong>A1</strong> · 4K Laser IMAX</div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════
+     PAGE LAYOUT
+══════════════════════════════ -->
+<div class="page-layout">
+
+    <!-- ── THEATRE / SEAT MAP ── -->
+    <div class="theatre-section fade-in fade-in-1">
+
+        <!-- Screen -->
+        <div class="screen-wrap">
+            <div class="screen">
+                <div class="screen-surface"></div>
+                <div class="screen-glow"></div>
+            </div>
+            <div class="screen-label">All eyes this way · IMAX Screen</div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend fade-in fade-in-2">
+            <div class="legend-item">
+                <div class="legend-seat available"></div>
+                Available
+            </div>
+            <div class="legend-item">
+                <div class="legend-seat selected"></div>
+                Selected
+            </div>
+            <div class="legend-item">
+                <div class="legend-seat booked"></div>
+                Booked
+            </div>
+            <div class="legend-item">
+                <div class="legend-seat premium"></div>
+                Premium
+            </div>
+            <div class="legend-item">
+                <div class="legend-seat recliner"></div>
+                Recliner
+            </div>
+        </div>
+
+        <!-- BOOKING FORM (Thymeleaf-bound) -->
+        <form action="/book" method="post" id="booking-form" onsubmit="return handleSubmit(event)">
+            <input type="hidden" name="movieId" th:value="${movie.id}" value="1">
+
+            <div class="seat-map fade-in fade-in-3">
+
+                <!-- ── RECLINER (R) ── -->
+                <div class="seat-section">
+                    <div class="section-header">
+                        <span class="section-name">🛋️ Recliner</span>
+                        <span class="section-price" style="color:var(--purple);">₹ 799 / seat</span>
+                    </div>
+
+                    <div class="seats-row">
+                        <div class="row-label">R</div>
+                        <div class="seats-inner">
+                            <label class="seat-label recliner-seat" data-price="799">
+                                <input type="checkbox" name="seats" value="R1" onchange="updateBooking(this)">
+                                <div class="seat-body">R1</div>
+                            </label>
+                            <label class="seat-label recliner-seat" data-price="799">
+                                <input type="checkbox" name="seats" value="R2" onchange="updateBooking(this)">
+                                <div class="seat-body">R2</div>
+                            </label>
+                            <div class="aisle"></div>
+                            <label class="seat-label recliner-seat booked" data-price="799">
+                                <input type="checkbox" name="seats" value="R3" disabled>
+                                <div class="seat-body">R3</div>
+                            </label>
+                            <label class="seat-label recliner-seat booked" data-price="799">
+                                <input type="checkbox" name="seats" value="R4" disabled>
+                                <div class="seat-body">R4</div>
+                            </label>
+                            <div class="aisle"></div>
+                            <label class="seat-label recliner-seat" data-price="799">
+                                <input type="checkbox" name="seats" value="R5" onchange="updateBooking(this)">
+                                <div class="seat-body">R5</div>
+                            </label>
+                            <label class="seat-label recliner-seat" data-price="799">
+                                <input type="checkbox" name="seats" value="R6" onchange="updateBooking(this)">
+                                <div class="seat-body">R6</div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── PREMIUM (A–C) ── -->
+                <div class="seat-section">
+                    <div class="section-header">
+                        <span class="section-name">⭐ Premium</span>
+                        <span class="section-price" style="color:var(--gold);">₹ 499 / seat</span>
+                    </div>
+
+                    <div class="seats-row">
+                        <div class="row-label">A</div>
+                        <div class="seats-inner">
+                            <label class="seat-label premium-seat" data-price="499"><input type="checkbox" name="seats" value="A1" onchange="updateBooking(this)"><div class="seat-body">A1</div></label>
+                            <label class="seat-label premium-seat" data-price="499"><input type="checkbox" name="seats" value="A2" onchange="updateBooking(this)"><div class="seat-body">A2</div></label>
+                            <label class="seat-label premium-seat" data-price="499"><input type="checkbox" name="seats" value="A3" onchange="updateBooking(this)"><div class="seat-body">A3</div></label>
+                            <label class="seat-label premium-seat booked" data-price="499"><input type="checkbox" name="seats" value="A4" disabled><div class="seat-body">A4</div></label>
+                            <div class="aisle"></div>
+                            <label class="seat-label premium-seat booked" data-price="499"><input type="checkbox" name="seats" value="A5" disabled><div class="seat-body">A5</div></label>
+                            <label class="seat-label premium-seat booked" data-price="499"><input type="checkbox" name="seats" value="A6" disabled><div class="seat-body">A6</div></label>
+                            <label class="seat-label premium-seat" data-price="499"><input type="checkbox" name="seats" value="A7" onchange="updateBooking(this)"><div class="seat-body">A7</div></label>
+                            <div class="aisle"></div>
+                            <label class="seat-label premium-seat" data-price="499"><input type="checkbox" name="seats" value="A8" onchange="updateBooking(this)"><div class="seat-body">A8</div></label>
+                            <label class="seat-label premium-seat" data-price="499"><input type="checkbox" name="seats" value="A9" onchange="updateBooking(this)"><div class="seat-body">A9</div></label>
+                            <label class="seat-label premium-seat" data-price="499"><input type="checkbox" name="seats" value="A10" onchange="updateBooking(this)"><div class="seat-body">A10</div></label>
+                        </div>
+                    </div>
+
+                    <div class="seats-row">
+                        <div class="row-label">B</div>
+                        <div class="seats-inner">
+                            <label class="seat-label premium-seat" data-price="499"><input type="checkbox" name="seats" value="B1" onchange="updateBooking(this)"><div class="seat-body">B1</div></label>
+                            <label class="seat-label premium-seat booked" data-price="499"><input type="checkbox" name="seats" value="B2" disabled><div class="seat-body">B2</div></label>
+                            <label class="seat-label premium-seat" data-price="499"><input type="checkbox" name="seats" value="B3" onchange="updateBooking(this)"><div class="seat-body">B3</div></label>
+                            <label class="seat-label premium-seat" data-price="499"><input type="checkbox" name="seats" value="B4" onchange="updateBooking(this)"><div class="seat-body">B4</div></label>
+                            <div class="aisle"></div>
+                            <label class="seat-label premium-seat" data-price="499"><input type="checkbox" name="seats" value="B5" onchange="updateBooking(this)"><div class="seat-body">B5</div></label>
+                            <label class="seat-label premium-seat" data-price="499"><input type="checkbox" name="seats" value="B6" onchange="updateBooking(this)"><div class="seat-body">B6</div></label>
+                            <label class="seat-label premium-seat booked" data-price="499"><input type="checkbox" name="seats" value="B7" disabled><div class="seat-body">B7</div></label>
+                            <div class="aisle"></div>
+                            <label class="seat-label premium-seat" data-price="499"><input type="checkbox" name="seats" value="B8" onchange="updateBooking(this)"><div class="seat-body">B8</div></label>
+                            <label class="seat-label premium-seat booked" data-price="499"><input type="checkbox" name="seats" value="B9" disabled><div class="seat-body">B9</div></label>
+                            <label class="seat-label premium-seat" data-price="499"><input type="checkbox" name="seats" value="B10" onchange="updateBooking(this)"><div class="seat-body">B10</div></label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── STANDARD (C–G) ── -->
+                <div class="seat-section">
+                    <div class="section-header">
+                        <span class="section-name">🎟️ Standard</span>
+                        <span class="section-price" style="color:var(--green);">₹ 299 / seat</span>
+                    </div>
+
+                    <!-- Row C -->
+                    <div class="seats-row">
+                        <div class="row-label">C</div>
+                        <div class="seats-inner">
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="C1" onchange="updateBooking(this)"><div class="seat-body">C1</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="C2" onchange="updateBooking(this)"><div class="seat-body">C2</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="C3" disabled><div class="seat-body">C3</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="C4" disabled><div class="seat-body">C4</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="C5" onchange="updateBooking(this)"><div class="seat-body">C5</div></label>
+                            <div class="aisle"></div>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="C6" onchange="updateBooking(this)"><div class="seat-body">C6</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="C7" disabled><div class="seat-body">C7</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="C8" disabled><div class="seat-body">C8</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="C9" onchange="updateBooking(this)"><div class="seat-body">C9</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="C10" onchange="updateBooking(this)"><div class="seat-body">C10</div></label>
+                            <div class="aisle"></div>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="C11" onchange="updateBooking(this)"><div class="seat-body">C11</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="C12" onchange="updateBooking(this)"><div class="seat-body">C12</div></label>
+                        </div>
+                    </div>
+
+                    <!-- Row D -->
+                    <div class="seats-row">
+                        <div class="row-label">D</div>
+                        <div class="seats-inner">
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="D1" disabled><div class="seat-body">D1</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="D2" disabled><div class="seat-body">D2</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="D3" disabled><div class="seat-body">D3</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="D4" onchange="updateBooking(this)"><div class="seat-body">D4</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="D5" onchange="updateBooking(this)"><div class="seat-body">D5</div></label>
+                            <div class="aisle"></div>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="D6" disabled><div class="seat-body">D6</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="D7" disabled><div class="seat-body">D7</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="D8" onchange="updateBooking(this)"><div class="seat-body">D8</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="D9" onchange="updateBooking(this)"><div class="seat-body">D9</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="D10" disabled><div class="seat-body">D10</div></label>
+                            <div class="aisle"></div>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="D11" onchange="updateBooking(this)"><div class="seat-body">D11</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="D12" onchange="updateBooking(this)"><div class="seat-body">D12</div></label>
+                        </div>
+                    </div>
+
+                    <!-- Row E -->
+                    <div class="seats-row">
+                        <div class="row-label">E</div>
+                        <div class="seats-inner">
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="E1" onchange="updateBooking(this)"><div class="seat-body">E1</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="E2" onchange="updateBooking(this)"><div class="seat-body">E2</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="E3" disabled><div class="seat-body">E3</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="E4" onchange="updateBooking(this)"><div class="seat-body">E4</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="E5" disabled><div class="seat-body">E5</div></label>
+                            <div class="aisle"></div>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="E6" onchange="updateBooking(this)"><div class="seat-body">E6</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="E7" onchange="updateBooking(this)"><div class="seat-body">E7</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="E8" disabled><div class="seat-body">E8</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="E9" disabled><div class="seat-body">E9</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="E10" onchange="updateBooking(this)"><div class="seat-body">E10</div></label>
+                            <div class="aisle"></div>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="E11" disabled><div class="seat-body">E11</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="E12" onchange="updateBooking(this)"><div class="seat-body">E12</div></label>
+                        </div>
+                    </div>
+
+                    <!-- Row F -->
+                    <div class="seats-row">
+                        <div class="row-label">F</div>
+                        <div class="seats-inner">
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="F1" onchange="updateBooking(this)"><div class="seat-body">F1</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="F2" disabled><div class="seat-body">F2</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="F3" disabled><div class="seat-body">F3</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="F4" disabled><div class="seat-body">F4</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="F5" onchange="updateBooking(this)"><div class="seat-body">F5</div></label>
+                            <div class="aisle"></div>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="F6" onchange="updateBooking(this)"><div class="seat-body">F6</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="F7" onchange="updateBooking(this)"><div class="seat-body">F7</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="F8" disabled><div class="seat-body">F8</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="F9" onchange="updateBooking(this)"><div class="seat-body">F9</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="F10" disabled><div class="seat-body">F10</div></label>
+                            <div class="aisle"></div>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="F11" onchange="updateBooking(this)"><div class="seat-body">F11</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="F12" onchange="updateBooking(this)"><div class="seat-body">F12</div></label>
+                        </div>
+                    </div>
+
+                    <!-- Row G -->
+                    <div class="seats-row">
+                        <div class="row-label">G</div>
+                        <div class="seats-inner">
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="G1" onchange="updateBooking(this)"><div class="seat-body">G1</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="G2" onchange="updateBooking(this)"><div class="seat-body">G2</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="G3" onchange="updateBooking(this)"><div class="seat-body">G3</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="G4" disabled><div class="seat-body">G4</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="G5" disabled><div class="seat-body">G5</div></label>
+                            <div class="aisle"></div>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="G6" disabled><div class="seat-body">G6</div></label>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="G7" disabled><div class="seat-body">G7</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="G8" onchange="updateBooking(this)"><div class="seat-body">G8</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="G9" onchange="updateBooking(this)"><div class="seat-body">G9</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="G10" onchange="updateBooking(this)"><div class="seat-body">G10</div></label>
+                            <div class="aisle"></div>
+                            <label class="seat-label booked" data-price="299"><input type="checkbox" name="seats" value="G11" disabled><div class="seat-body">G11</div></label>
+                            <label class="seat-label" data-price="299"><input type="checkbox" name="seats" value="G12" onchange="updateBooking(this)"><div class="seat-body">G12</div></label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <!-- end seat-map -->
+
+            <!-- Hidden submit (triggered by sidebar button) -->
+            <button type="submit" id="real-submit" style="display:none;"></button>
+        </form>
+    </div>
+    <!-- end theatre-section -->
+
+    <!-- ── SUMMARY SIDEBAR ── -->
+    <div class="summary-sidebar fade-in fade-in-2">
+        <div class="summary-title">YOUR BOOKING</div>
+
+        <!-- Date tabs -->
+        <div class="time-label">Select Date</div>
+        <div class="date-tabs">
+            <div class="date-tab active" onclick="selectDate(this)">
+                <span class="day">Today</span>
+                <span class="num">08</span>
+            </div>
+            <div class="date-tab" onclick="selectDate(this)">
+                <span class="day">Sun</span>
+                <span class="num">09</span>
+            </div>
+            <div class="date-tab" onclick="selectDate(this)">
+                <span class="day">Mon</span>
+                <span class="num">10</span>
+            </div>
+            <div class="date-tab" onclick="selectDate(this)">
+                <span class="day">Tue</span>
+                <span class="num">11</span>
+            </div>
+            <div class="date-tab" onclick="selectDate(this)">
+                <span class="day">Wed</span>
+                <span class="num">12</span>
+            </div>
+        </div>
+
+        <!-- Time slots -->
+        <div class="time-label">Select Show</div>
+        <div class="time-slots">
+            <div class="time-slot" onclick="selectTime(this)">
+                10:30 AM
+                <span class="slot-fill">Few seats</span>
+            </div>
+            <div class="time-slot almost-full" onclick="selectTime(this)">
+                1:45 PM
+                <span class="slot-fill">Almost full</span>
+            </div>
+            <div class="time-slot active" onclick="selectTime(this)">
+                7:30 PM
+                <span class="slot-fill">Available</span>
+            </div>
+            <div class="time-slot" onclick="selectTime(this)">
+                10:15 PM
+                <span class="slot-fill">Available</span>
+            </div>
+        </div>
+
+        <!-- Show details -->
+        <div class="show-card">
+            <div class="show-card-row">
+                <span class="label">Venue</span>
+                <span class="value">Wankhede IMAX, Mumbai</span>
+            </div>
+            <div class="show-card-row">
+                <span class="label">Show</span>
+                <span class="value" id="show-time-display">Today · 7:30 PM</span>
+            </div>
+            <div class="show-card-row">
+                <span class="label">Format</span>
+                <span class="value" style="color:var(--gold);">4K Laser IMAX</span>
+            </div>
+            <div class="show-card-row">
+                <span class="label">Language</span>
+                <span class="value">Hindi</span>
+            </div>
+        </div>
+
+        <div class="s-div"></div>
+
+        <!-- Selected seats -->
+        <div class="selected-display">
+            <div class="selected-display-label">Selected Seats</div>
+            <div class="selected-chips" id="selected-chips">
+                <div class="no-seat-msg" id="no-seat-msg">
+                    <i class="fas fa-hand-pointer" style="color:var(--dim);"></i>
+                    Tap a seat on the map
+                </div>
+            </div>
+        </div>
+
+        <!-- Max seat warning -->
+        <div class="max-warn" id="max-warn">
+            <i class="fas fa-exclamation-triangle"></i>
+            Maximum 10 seats per booking
+        </div>
+
+        <div class="s-div"></div>
+
+        <!-- Price breakdown -->
+        <div class="price-breakdown">
+            <div class="price-row">
+                <span class="label">Tickets (<span id="ticket-count">0</span>)</span>
+                <span class="val" id="ticket-subtotal">₹ 0</span>
+            </div>
+            <div class="price-row">
+                <span class="label">Convenience Fee</span>
+                <span class="val" id="conv-fee">₹ 0</span>
+            </div>
+            <div class="price-row">
+                <span class="label">IMAX Surcharge</span>
+                <span class="val" style="color:var(--gold);" id="imax-fee">₹ 0</span>
+            </div>
+            <div class="price-row price-total">
+                <span class="label">Total Amount</span>
+                <span class="val" id="total-price">₹ 0</span>
+            </div>
+        </div>
+
+        <!-- Book button -->
+        <button class="book-btn" id="book-btn" type="button" onclick="proceedBooking()" disabled>
+            <i class="fas fa-ticket-alt"></i>
+            Select Seats to Continue
+        </button>
+
+        <!-- Cancellation note -->
+        <div class="cancellation-note">
+            <i class="fas fa-shield-alt"></i>
+            Free cancellation up to 2 hrs before show
+        </div>
+    </div>
+    <!-- end sidebar -->
+
+</div>
+<!-- end page-layout -->
+
+<script>
+    const MAX_SEATS = 10;
+    const IMAX_SURCHARGE = 50;
+    const CONV_FEE_RATE  = 0.10; // 10%
+
+    let selectedSeats = {};
+    let timerSecs = 598;
+
+    // ══ SEAT SELECTION
+    function updateBooking(checkbox) {
+        const label = checkbox.closest('.seat-label');
+        const seatId = checkbox.value;
+        const price = parseInt(label.dataset.price);
+
+        if (checkbox.checked) {
+            const count = Object.keys(selectedSeats).length;
+            if (count >= MAX_SEATS) {
+                checkbox.checked = false;
+                document.getElementById('max-warn').classList.add('show');
+                showToast('Maximum 10 seats allowed per booking.', true);
+                return;
+            }
+            selectedSeats[seatId] = price;
+        } else {
+            delete selectedSeats[seatId];
+            document.getElementById('max-warn').classList.remove('show');
+        }
+
+        renderChips();
+        recalcPrices();
+        updateButton();
+    }
+
+    function renderChips() {
+        const container = document.getElementById('selected-chips');
+        const noMsg = document.getElementById('no-seat-msg');
+        const seats = Object.keys(selectedSeats);
+
+        if (seats.length === 0) {
+            container.innerHTML = '';
+            container.appendChild(noMsg);
+            noMsg.style.display = 'flex';
+            return;
+        }
+
+        noMsg.style.display = 'none';
+        container.innerHTML = '';
+
+        seats.sort().forEach(s => {
+            const chip = document.createElement('div');
+            chip.className = 'seat-chip';
+            chip.textContent = s;
+            container.appendChild(chip);
+        });
+    }
+
+    function recalcPrices() {
+        const seats = Object.keys(selectedSeats);
+        const count = seats.length;
+        const subtotal = Object.values(selectedSeats).reduce((a, b) => a + b, 0);
+        const convFee  = Math.round(subtotal * CONV_FEE_RATE);
+        const imaxFee  = count > 0 ? count * IMAX_SURCHARGE : 0;
+        const total    = subtotal + convFee + imaxFee;
+
+        document.getElementById('ticket-count').textContent    = count;
+        document.getElementById('ticket-subtotal').textContent = '₹ ' + subtotal.toLocaleString('en-IN');
+        document.getElementById('conv-fee').textContent        = '₹ ' + convFee.toLocaleString('en-IN');
+        document.getElementById('imax-fee').textContent        = count > 0 ? '₹ ' + imaxFee.toLocaleString('en-IN') : '₹ 0';
+        document.getElementById('total-price').textContent     = total > 0 ? '₹ ' + total.toLocaleString('en-IN') : '₹ 0';
+    }
+
+    function updateButton() {
+        const btn = document.getElementById('book-btn');
+        const count = Object.keys(selectedSeats).length;
+
+        if (count === 0) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-ticket-alt"></i> Select Seats to Continue';
+        } else {
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fas fa-ticket-alt"></i> Book ${count} Seat${count > 1 ? 's' : ''} &nbsp;→`;
+        }
+    }
+
+    function proceedBooking() {
+        const count = Object.keys(selectedSeats).length;
+        if (count === 0) return;
+        const btn = document.getElementById('book-btn');
+        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Processing…';
+        btn.disabled = true;
+        document.getElementById('real-submit').click();
+    }
+
+    function handleSubmit(e) {
+        const count = Object.keys(selectedSeats).length;
+        if (count === 0) { e.preventDefault(); showToast('Please select at least one seat.', true); return false; }
+        return true;
+    }
+
+    // ══ DATE / TIME SELECTION
+    function selectDate(el) {
+        document.querySelectorAll('.date-tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        const day = el.querySelector('.day').textContent;
+        const num = el.querySelector('.num').textContent;
+        const month = 'Mar 2026';
+        document.getElementById('show-time-display').textContent = `${day} ${num} ${month} · 7:30 PM`;
+        showToast('Date updated to ' + day + ' ' + num + ' Mar');
+    }
+
+    function selectTime(el) {
+        document.querySelectorAll('.time-slot').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        const time = el.childNodes[0].textContent.trim();
+        const current = document.getElementById('show-time-display').textContent;
+        const datePart = current.split('·')[0].trim();
+        document.getElementById('show-time-display').textContent = datePart + ' · ' + time;
+        showToast('Show time changed to ' + time);
+    }
+
+    // ══ COUNTDOWN TIMER
+    function tick() {
+        timerSecs--;
+        if (timerSecs <= 0) {
+            document.getElementById('timer').textContent = '00:00';
+            document.getElementById('timer').style.color = '#ff6b6b';
+            showToast('Session expired. Please restart booking.', true);
+            return;
+        }
+        const m = String(Math.floor(timerSecs / 60)).padStart(2, '0');
+        const s = String(timerSecs % 60).padStart(2, '0');
+        document.getElementById('timer').textContent = `${m}:${s}`;
+
+        if (timerSecs <= 60) {
+            document.getElementById('timer').style.color = '#ff6b6b';
+        }
+        setTimeout(tick, 1000);
+    }
+
+    setTimeout(tick, 1000);
+
+    // ══ TOAST
+    let _tt;
+    function showToast(msg, warn = false) {
+        const t = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        t.className = 'toast' + (warn ? ' warn' : '');
+        t.querySelector('i').className = warn ? 'fas fa-exclamation-triangle' : 'fas fa-check-circle';
+        t.classList.add('show');
+        clearTimeout(_tt);
+        _tt = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+</script>
+</body>
+</html>
